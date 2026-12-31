@@ -13,6 +13,16 @@ before measuring, exactly like rounds 2-3 did.
 1. Cell-ify: thin .cell wrapper (cell:speaker.guard) so any lane calls `ce cell call speaker.guard
    Check` — until then the binary at ~/dev/speaker-guard/target/release/speaker-guard is the tool.
    Prefer Pure Blood 0.0.26 per current standards; keep the Rust binary as the reference impl.
+   RECON 2026-12-31 win-3ef2 — recipe: start `ce-dot new ~/dev/speaker-guard-cell` + `ce-dot verify-blood`;
+   dna.json shape (see ~/dev/nothing/.cell/dna.json): {"schema":"ce-dot/dna@1","id":"cell:speaker.guard@0.1.0",
+   "name":"speaker-guard","capabilities":["speaker.guard"],"entrypoint":<binary or blood server>}.
+   Ops: Check (JSONL lines in -> per-line verdicts out; bad/unknown schema fails closed to unknown,
+   never guesses) + Audit (tail summary parity with run_audit). Verify: blood test --engine vm if Blood
+   impl else wrapper round-trip `ce cell call speaker.guard Check '{"lines_file":"..."}'`, plus a denial
+   test (non-object rows -> unknown verdict, zero side effects). Bench gate before merge: baseline the
+   canonical binary (bench-run time --runs 3 -- <abs path>) and re-run post-wrap so door overhead is
+   measured, not assumed. Rollback = remove cell dir + registry entry (additive tool, nothing depends
+   on it yet).
 2. Extend `lines` schemas from real samples before adding them: mail JSONL shapes (only from_h
    verified so far; sqlite mail caches out of scope for the JSONL tool), trana/chat rows. Do NOT invent
    schemas without a sample; fail closed to unknown otherwise. DONE 2026-12-31 round 4 (win-3ef2):
