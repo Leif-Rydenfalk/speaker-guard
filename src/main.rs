@@ -56,6 +56,18 @@ fn py_strip(s: &str) -> String {
     }
 }
 
+/// Round-3 bounded change: identical bounds as py_strip, returned as a borrowed slice.
+/// The audit hot loop trims every line; this removes one String allocation per line.
+fn py_strip_ref(s: &str) -> &str {
+    let a = s.find(|c: char| !py_space(c)).unwrap_or(s.len());
+    let b = s.rfind(|c: char| !py_space(c)).map(|i| i + 1).unwrap_or(0);
+    if a >= b {
+        ""
+    } else {
+        &s[a..b]
+    }
+}
+
 fn py_lstrip(s: &str) -> String {
     match s.find(|c: char| !py_space(c)) {
         None => String::new(),
@@ -251,23 +263,47 @@ enum Bucket {
     Review,
 }
 
-fn classify_talk(r: &Row) -> (Bucket, String) {
-    // returns (bucket, who)
-    let who = py_field_str(r.who.as_ref());
-    let who = py_strip(&who);
-    if who.is_empty() || who == "?" {
-        return (Bucket::Missing, who);
+/// Round-3 bounded change: identical classification, but the speaker rides as a Cow that borrows
+/// straight out of the parsed row for the common non-empty-String case instead of allocating twice
+/// per line (py_field_str clone + py_strip String). Exotic non-string who values take the exact
+/// py_field_str + py_strip path and are owned. Callers never read the Missing bucket's who (they
+/// sample the raw line), so its content is unconstrained.
+fn classify_talk(r: &Row) -> (Bucket, std::borrow::Cow<'_, str>) {
+    use std::borrow::Cow;
+    // common path: who is a non-empty JSON string -> borrow it out of the row
+    if let Some(Value::String(s)) = r.who.as_ref() {
+        if !s.is_empty() {
+            let who = py_strip_ref(s);
+            if who.is_empty() || who == "?" {
+                return (Bucket::Missing, Cow::Borrowed(""));
+            }
+            if who == "leif" {
+                let text = py_lstrip(&py_field_str(r.text.as_ref()));
+                if envelopes().iter().any(|rx| rx.is_match(&text)) {
+                    return (Bucket::Suspect, Cow::Borrowed(who));
+                }
+                if review_heads().iter().any(|rx| rx.is_match(&text)) {
+                    return (Bucket::Review, Cow::Borrowed(who));
+                }
+            }
+            return (Bucket::Ok, Cow::Borrowed(who));
+        }
     }
-    let text = py_lstrip(&py_field_str(r.text.as_ref()));
+    // exotic path (missing / empty / non-string who): exact Python semantics, owned result
+    let who = py_strip(&py_field_str(r.who.as_ref()));
+    if who.is_empty() || who == "?" {
+        return (Bucket::Missing, Cow::Owned(who));
+    }
     if who == "leif" {
+        let text = py_lstrip(&py_field_str(r.text.as_ref()));
         if envelopes().iter().any(|rx| rx.is_match(&text)) {
-            return (Bucket::Suspect, who);
+            return (Bucket::Suspect, Cow::Owned(who));
         }
         if review_heads().iter().any(|rx| rx.is_match(&text)) {
-            return (Bucket::Review, who);
+            return (Bucket::Review, Cow::Owned(who));
         }
     }
-    (Bucket::Ok, who)
+    (Bucket::Ok, Cow::Owned(who))
 }
 
 // ---------------------------------------------------------------- mode A: audit parity
@@ -294,7 +330,17 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
             return 1;
         }
     };
-    let decoded = String::from_utf8_lossy(&blob).into_owned();
+    // Round-3 bounded change: decode in place when the tail is valid UTF-8 (the overwhelmingly
+    // common case) - saves a full copy of the tail and ~30 MB RSS; the lossy fallback keeps the
+    // exact prior semantics for invalid UTF-8.
+    let lossy_fallback;
+    let decoded: &str = match std::str::from_utf8(&blob) {
+        Ok(s) => s,
+        Err(_) => {
+            lossy_fallback = String::from_utf8_lossy(&blob).into_owned();
+            &lossy_fallback
+        }
+    };
     let mut lines: Vec<&str> = decoded.split('\n').collect();
     if start > 0 && !lines.is_empty() {
         lines.remove(0); // the first line may be cut mid-row
@@ -312,7 +358,7 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
     let mut samples: Vec<String> = Vec::new();
 
     for line in lines {
-        let line = py_strip(line);
+        let line = py_strip_ref(line); // round-3: borrowed trim (was an owned String per line)
         if line.is_empty() {
             continue;
         }
@@ -320,7 +366,7 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
             broken += 1;
             continue;
         }
-        let r: Row = match serde_json::from_str(&line) {
+        let r: Row = match serde_json::from_str(line) {
             Ok(v) => v,
             Err(_) => {
                 broken += 1;
@@ -331,14 +377,15 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
         if let Some(at) = r.at.as_ref() {
             if let Value::String(s) = at {
                 if !s.is_empty() {
-                    first_at = Some(match &first_at {
-                        Some(cur) if cur <= s => cur.clone(),
-                        _ => s.clone(),
-                    });
-                    last_at = Some(match &last_at {
-                        Some(cur) if cur >= s => cur.clone(),
-                        _ => s.clone(),
-                    });
+                    // round-3: assign only when the bound actually improves (was 2 clones per line)
+                    match &first_at {
+                        Some(cur) if cur <= s => {}
+                        _ => first_at = Some(s.clone()),
+                    }
+                    match &last_at {
+                        Some(cur) if cur >= s => {}
+                        _ => last_at = Some(s.clone()),
+                    }
                 }
             }
         }
@@ -353,10 +400,14 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
                 continue;
             }
             Bucket::Ok | Bucket::Suspect | Bucket::Review => {
-                *who_counts.entry(who.clone()).or_insert_with(|| {
-                    who_order.push(who.clone());
-                    0
-                }) += 1;
+                // round-3: borrowed fast path; owned inserts only on first sighting of a speaker
+                match who_counts.get_mut(who.as_ref()) {
+                    Some(c) => *c += 1,
+                    None => {
+                        who_order.push(who.to_string());
+                        who_counts.insert(who.to_string(), 1);
+                    }
+                }
             }
         }
         match bucket {

@@ -40,3 +40,38 @@
   re-run: 30MB parity PASS, mixed parity PASS, ground truth m5 unknown PASS. Confirmation bench:
   median 133 / min 129 / RSS 62 (vs Python 562/540/159 matched, 868/717/159 @load28.6) = 4.2x median
   vs matched baseline. Cumulative records: bench-run runs time/foreman-ops-1/2026-12-31T17:4*.
+- 2026-12-31 18:33Z Lane foreman/win-8aa5 woke and took over this repo's pending deliveries. Recon:
+  feed.append STILL unreachable (placed on debian; debian not answering, load ~590; third consecutive
+  failure of the win-0459 post). Said foreman/lead with the gap + evidence location (queued, no refusal).
+  target/ had been cleaned; rebuilt kept r2 from git e8b1547 (37s).
+- 2026-12-31 18:36Z FROZEN INPUT for byte-identical trials: tail -c 30000000 of the live talk log ->
+  /tmp/sg-round3-pENoIK/tail30.jsonl (scratch left in place per hygiene). Captured full reference set
+  from kept r2: real-tail audit --json + human (rows=52021 PASS exit 0; broken=1 because the frozen
+  copy's first line is cut mid-row and start==0 so it is NOT dropped like a live-log read would - both
+  candidates see the same bytes, so internal parity is unaffected), mixed fixture audit json+human
+  (FAIL exit 1), lines (exit 0), --require-known (exit 1 + stderr), empty (FAIL-no-rows exit 1),
+  whocheck ground truth m1 Leif / m2 Ming / m3 Leif / m4 Ming / m5 unknown (all correct).
+- 2026-12-31 18:36Z BASELINE (cell:bench.run, load1 27.3): kept r2 median 218 / min 189 / RSS 62MB.
+- 2026-12-31 18:37Z ROUND 3 bounded change (alloc elimination in the audit hot path, semantics-preserving):
+  (1) first_at/last_at now assigned only when the bound actually improves (was 2 String clones/line);
+  (2) who_counts get_mut fast path, owned inserts only on first sighting (was who.clone() every line);
+  (3) py_strip_ref borrowed trim (was an owned String per line);
+  (4) classify_talk returns Cow borrowing the row's who String (was py_field_str clone + py_strip String
+  = 2 allocs/line; exotic non-string who keeps the exact py_field_str+py_strip path, owned);
+  (5) in-place std::str::from_utf8 decode with lossy fallback (was from_utf8_lossy().into_owned() copying
+  the whole 30MB tail). Built as speaker-guard-r3 beside the kept binary; run_lines mode untouched.
+- 2026-12-31 18:37Z PARITY BEFORE MEASUREMENT: ALL-PASS - every output byte-identical and every exit code
+  identical vs the kept-r2 reference set (real tail json+human, mixed json/human/lines/require-known±stderr,
+  empty fail-closed, ground truth). Clean build, no warnings.
+- 2026-12-31 18:37Z MATCHED INTERLEAVED TRIALS (3 pairs x bench-run time --runs 3, all at load1 25.9):
+  kept med 151/140/173, min 132/139/167, RSS 62  vs  r3 med 118/89/94, min 102/86/93, RSS 34.
+  r3 won EVERY pair; r3 worst median (118) < r2 best median (140) -> beyond run-to-run variation.
+  ~1.5-1.6x median vs the same-load matched baseline (~6x cumulative vs the Python reference 562/540);
+  peak RSS -45% (62->34MB) from killing the decoded-copy. DECISION: KEEP, promoted.
+- 2026-12-31 18:38Z Post-promotion guardrails: canonical target/release/speaker-guard byte-identical to
+  r3, real-tail audit --json parity re-verified through the canonical path (diff-clean, exit 0).
+  Records: bench-run runs time/foreman-ops-1/2026-12-31T18:3* (7 coll rows, all exit [0], readback done).
+  Rollback: git revert this commit (or checkout e8b1547 -- src/main.rs && cargo build --release); the
+  kept r2 binary also sits at /tmp/sg-round3-pENoIK/speaker-guard-r2-kept (scratch, disposable).
+- 2026-12-31 18:4xZ Deliveries: proof doc -> ~/ce-files/Agent-Results/speaker-guard-win-8aa5-round3.md
+  (4-node replicated channel), diary log, ce-memory remember, feed post retried (pending if debian still down).
