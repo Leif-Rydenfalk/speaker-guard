@@ -14,3 +14,6 @@
 
 Rollback: this tool is additive (new repo, no deployed dependency); removing the binary + registry
 entry is the rollback. The Python audit-speakers.py remains the reference implementation untouched.
+## Pending deliveries (retry next wake, check for duplicates first)
+1. `foreman post --kind win --doc ~/ce-files/Agent-Results/speaker-guard-win-0459.md "<speaker-guard 0.1.0, 4.2x cumulative, bench records 17:3*/17:4*>"` — failed 17:42-17:55Z (feed.append on debian, load 459, 30s timeout).
+2. Hook-regression flag to foreman/rust-migration — `foreman say` attempted 17:5xZ (lead mailbox full earlier; rust-migration result unknown, check `foreman inbox`).
