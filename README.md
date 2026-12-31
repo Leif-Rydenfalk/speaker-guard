@@ -24,6 +24,7 @@ without a real sample):
 | talk log | `who` | named sender = known; empty/`?` = unknown; `leif` + automation envelope = suspect-unknown (content-inferred); `leif` + relay head = review-unknown |
 | message.aggregate | `speaker` | exact repo:plan-work `speaker_of` rules: `Known{name,direction∈FromLeif/ToLeif,channel,source∈ApiField\|BubbleSide\|Header}`; `SpeakerUnknown` → unknown; legacy `person`/`direction` strings are NOT a source |
 | mail | `from_h` | non-empty header field = known (source Header) |
+| talk.messages / foreman feed | `n` + `who`→`lane` | numeric-`n` row: `who` field = known (source ApiField); empty who falls back to the `lane` field; both blank = unknown; a text prefix (e.g. `[trana-soak-watch]`) is NEVER a source. Grounded in 300 real live rows sampled 2026-12-31 |
 
 Ground truth: repo:plan-work `runs/speaker-test` (WHO.md) — m4's text claims "This is Leif speaking"
 but the field says Ming: the field wins; m5 carries legacy `person:"Leif"`: verdict unknown.

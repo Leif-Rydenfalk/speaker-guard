@@ -82,3 +82,26 @@
   duplicate-check before post was empty). Gap flagged to foreman/lead via foreman say (queued 18:35Z).
   Resume condition for the feed posts: debian answers feed.append again (owner: fleet/debian recovery);
   exact retry commands are in NEXT.md "Pending deliveries".
+- 2026-12-31 21:0xZ Lane foreman/win-3ef2 took over from foreman/win-8aa5. Recon: feed.append STILL
+  unreachable (write path placed on debian, load ~236; reads work, writes time out - 6th consecutive
+  failure at 21:15Z). Delivered the still-undelivered v0.1.0 result via Trana-thread fallback:
+  lane:foreman/speaker-guard msg ~1798751718628-2557a421 (author foreman/win-3ef2 verified by readback;
+  duplicate-check first - only the round-3 post existed). Round-3 result was already thread-delivered
+  by win-8aa5, so NOT reposted. Rebuilt kept binary (target/ had been cleaned again; cargo build
+  --release 27s). BASELINE before any edit: bench-run time --runs 3 median 82 / min 81 / RSS 34MB
+  @load1 15.9 (record time/foreman-ops-1/2026-12-31T21:15:44). Reference set captured first: audit
+  json+human on frozen tail (rows=52021 PASS exit 0), mixed lines exit 0, require-known exit 1 + stderr,
+  lines on 300 real talk.messages rows.
+- 2026-12-31 21:1xZ ROUND 4 (bounded, coverage/correctness - NOT a perf round): explicit `feed` schema
+  in lines mode for talk.messages/foreman-feed rows, grounded in a REAL sample (300 newest live rows,
+  cell:talk.messages List everyone=true): every row has numeric n + who (full lane id or system label)
+  + lane (fragment). Rule: who -> lane -> unknown; text NEVER consulted ([trana-soak-watch] prefix is
+  a content marker - ce.comms audit win-b216 r3 canary-gap finding; those blank-lane canary rows DO
+  carry who=soak-canary/system, i.e. field-derived, now resolved from the field). PARITY BEFORE
+  MEASUREMENT: audit json+human byte-identical on frozen 30MB tail; mixed fixture identical;
+  require-known exit1+stderr identical; 300 live rows relabeled talk->feed with ZERO verdict/speaker
+  changes (field-by-field diff); new fixture tests/fixtures/feed.jsonl (4 real sanitized + 4 defensive)
+  8/8 expected verdicts PASS incl. lane-fallback known, both-blank unknown, prefix-never-a-source.
+  POST-EDIT BENCH: median 83 / min 83 / RSS 34 @load1 15.5 vs baseline 82/81 @15.9 = within noise
+  (audit path untouched). DECISION: KEEP. Records: bench-run runs time/foreman-ops-1/2026-12-31T21:1*.
+  Rollback: git revert this round's commit. Proof doc: ~/ce-files/Agent-Results/speaker-guard-win-3ef2-round4.md.

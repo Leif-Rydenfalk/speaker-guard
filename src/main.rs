@@ -12,10 +12,12 @@
 //!                              talk log `who` field, message.aggregate `speaker` object
 //!                              (Known/SpeakerUnknown, source in ApiField|BubbleSide|Header — the exact
 //!                              rules of repo:plan-work speaker_of, ground-truthed by whocheck/WHO.md),
-//!                              mail `from_h` header field. Legacy `person`/`direction` strings are NOT a
-//!                              source; text never overrides the field. `--require-known` exits 1 when any
-//!                              line is unknown (the "do not act on it" gate for a batch you must fully
-//!                              attribute).
+//!                              mail `from_h` header field, and talk.messages/foreman-feed rows (numeric `n`
+//!                              row number: speaker is `who` if present, else the `lane` field; both blank =>
+//!                              unknown; a text prefix like `[trana-soak-watch]` is NEVER a source).
+//!                              Legacy `person`/`direction` strings are NOT a source; text never overrides
+//!                              the field. `--require-known` exits 1 when any line is unknown (the "do not
+//!                              act on it" gate for a batch you must fully attribute).
 //!
 //! usage: speaker-guard [--bytes N] [--log PATH] [--json] [--format audit|lines] [--require-known]
 //!
@@ -541,6 +543,7 @@ enum Schema {
     Talk,
     Aggregate,
     Mail,
+    Feed,
     None_,
     Broken,
 }
@@ -583,6 +586,29 @@ fn classify_line(v: &Value, parsed: bool) -> (Schema, bool, String, serde_json::
         extra.insert("parse".into(), Value::String("ok".into()));
         return (Schema::Aggregate, false, "speaker field is neither Known nor SpeakerUnknown".into(), extra);
     }
+    if v.get("n").and_then(|x| x.as_u64()).is_some() {
+        // talk.messages / foreman-feed row schema. Grounded in 300 real live rows sampled
+        // 2026-12-31 (cell:talk.messages List): every row carries numeric `n`, `who` (full lane id
+        // such as "foreman/win-5c02", or a system label such as "soak-canary"/"system") and `lane`
+        // (the lane fragment). Field-first rule: `who` when present, else `lane`; text is NEVER
+        // consulted - a "[trana-soak-watch]" prefix is a content marker, not a sender (ce.comms
+        // audit win-b216 r3 canary-gap finding). Both blank => unknown, fail closed.
+        extra.insert("parse".into(), Value::String("ok".into()));
+        let who_val = py_strip(&py_field_str(v.get("who")));
+        if !who_val.is_empty() && who_val != "?" {
+            extra.insert("source".into(), Value::String("ApiField".into()));
+            return (Schema::Feed, true, who_val, extra);
+        }
+        if let Some(lane) = v.get("lane").and_then(|x| x.as_str()) {
+            let lane = lane.trim();
+            if !lane.is_empty() {
+                extra.insert("source".into(), Value::String("ApiField".into()));
+                extra.insert("via".into(), Value::String("lane".into()));
+                return (Schema::Feed, true, lane.to_string(), extra);
+            }
+        }
+        return (Schema::Feed, false, "no who or lane field".into(), extra);
+    }
     if v.get("who").is_some() {
         // talk log schema
         let who = py_strip(&py_field_str(v.get("who")));
@@ -621,6 +647,7 @@ fn schema_name(s: Schema) -> &'static str {
         Schema::Talk => "talk",
         Schema::Aggregate => "aggregate",
         Schema::Mail => "mail",
+        Schema::Feed => "feed",
         Schema::None_ => "none",
         Schema::Broken => "broken",
     }
