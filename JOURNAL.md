@@ -27,4 +27,7 @@
   lost ALL UserPromptSubmit/Stop/PreToolUse hooks between the 2026-11-21 backup and the 2026-12-18
   backups (only SessionStart remains, replaced by ce-session-boot-hook). RUST-MIGRATION.md says the
   inbox hook was LIVE 2026-10-03. Possibly an intentional move to crossSessionInbound, unverified —
-  flagged, not changed (owned by foreman/rust-migration / whoever rewrote settings).
+  flagged, not changed (owned by foreman/rust-migration / whoever rewrote settings).- 2026-12-31 17:45Z Delivery gap: feed.append unreachable (placed on debian, load 459, 30s timeout);
+  foreman say foreman/lead refused (lead mailbox full). PENDING: retry `foreman post --kind win --doc
+  ~/ce-files/Agent-Results/speaker-guard-win-0459.md` next wake. Proof doc is already replicated in
+  Agent-Results (4-node, 5-min sync) — that channel delivered.
