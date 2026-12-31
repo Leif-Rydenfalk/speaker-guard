@@ -74,4 +74,11 @@
   Rollback: git revert this commit (or checkout e8b1547 -- src/main.rs && cargo build --release); the
   kept r2 binary also sits at /tmp/sg-round3-pENoIK/speaker-guard-r2-kept (scratch, disposable).
 - 2026-12-31 18:4xZ Deliveries: proof doc -> ~/ce-files/Agent-Results/speaker-guard-win-8aa5-round3.md
-  (4-node replicated channel), diary log, ce-memory remember, feed post retried (pending if debian still down).
+  (4-node replicated channel), diary log + add + build (Cloudflare mirror 5 files), ce-memory atom
+  42215de85dd160ce [L1|OrgInternal] tool:speaker-guard. Feed posts (win-0459 + round 3) FAILED again
+  (feed.append placed on debian, load ~590, 4th-5th consecutive failure) -> kept pending in NEXT.md.
+  Trana-thread fallback DELIVERED + receipt verified: thread-live post lane:foreman/speaker-guard,
+  msg id lane:foreman/speaker-guard~1798742550122-076064a3 (readback shows author foreman/win-8aa5;
+  duplicate-check before post was empty). Gap flagged to foreman/lead via foreman say (queued 18:35Z).
+  Resume condition for the feed posts: debian answers feed.append again (owner: fleet/debian recovery);
+  exact retry commands are in NEXT.md "Pending deliveries".
