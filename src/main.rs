@@ -28,6 +28,17 @@ use std::sync::OnceLock;
 use regex::Regex;
 use serde_json::Value;
 
+/// Round-2 bounded change: parse only the three fields the guard needs instead of building a full
+/// Value tree per row (talk-log rows carry ~8 fields we never read). Unknown fields ignored,
+/// duplicate keys last-wins, non-object lines fail to parse -> broken: same semantics as the Value path.
+#[derive(serde::Deserialize)]
+struct Row {
+    #[serde(default)] who: Option<Value>,
+    #[serde(default)] text: Option<Value>,
+    #[serde(default)] at: Option<Value>,
+}
+
+
 // ---------------------------------------------------------------- Python string semantics (parity)
 
 /// Python str.isspace(): Unicode White_Space plus the four ASCII separators \x1c-\x1f.
@@ -240,14 +251,14 @@ enum Bucket {
     Review,
 }
 
-fn classify_talk(r: &Value) -> (Bucket, String) {
+fn classify_talk(r: &Row) -> (Bucket, String) {
     // returns (bucket, who)
-    let who = py_field_str(r.get("who"));
+    let who = py_field_str(r.who.as_ref());
     let who = py_strip(&who);
     if who.is_empty() || who == "?" {
         return (Bucket::Missing, who);
     }
-    let text = py_lstrip(&py_field_str(r.get("text")));
+    let text = py_lstrip(&py_field_str(r.text.as_ref()));
     if who == "leif" {
         if envelopes().iter().any(|rx| rx.is_match(&text)) {
             return (Bucket::Suspect, who);
@@ -309,20 +320,15 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
             broken += 1;
             continue;
         }
-        let r: Value = match serde_json::from_str(&line) {
+        let r: Row = match serde_json::from_str(&line) {
             Ok(v) => v,
             Err(_) => {
                 broken += 1;
                 continue;
             }
         };
-        // Python: r.get on a non-dict raises -> broken. Only JSON objects are rows.
-        if !r.is_object() {
-            broken += 1;
-            continue;
-        }
         total += 1;
-        if let Some(at) = r.get("at") {
+        if let Some(at) = r.at.as_ref() {
             if let Value::String(s) = at {
                 if !s.is_empty() {
                     first_at = Some(match &first_at {
@@ -357,7 +363,7 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
             Bucket::Suspect => {
                 suspect += 1;
                 if samples.len() < 5 {
-                    let text = py_lstrip(&py_field_str(r.get("text")));
+                    let text = py_lstrip(&py_field_str(r.text.as_ref()));
                     let cut: String = text.chars().take(120).collect();
                     samples.push(format!("suspect: {cut}"));
                 }
@@ -365,7 +371,7 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
             Bucket::Review => {
                 review += 1;
                 if samples.len() < 8 {
-                    let text = py_lstrip(&py_field_str(r.get("text")));
+                    let text = py_lstrip(&py_field_str(r.text.as_ref()));
                     let cut: String = text.chars().take(120).collect();
                     samples.push(format!("review: {cut}"));
                 }

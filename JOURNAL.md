@@ -31,3 +31,12 @@
   foreman say foreman/lead refused (lead mailbox full). PENDING: retry `foreman post --kind win --doc
   ~/ce-files/Agent-Results/speaker-guard-win-0459.md` next wake. Proof doc is already replicated in
   Agent-Results (4-node, 5-min sync) — that channel delivered.
+- 2026-12-31 17:5xZ ROUND 2 (bounded: derive Row{who,text,at} instead of full Value tree per row;
+  built as speaker-guard-r2 beside the kept binary). Parity PASS (30MB + mixed fixture) before any
+  measurement. Interleaved matched trials at load1 16.6-16.8: r1 med 347/205/213/213 (first trial an
+  outlier, stable at ~213) vs r2 med 143/153/135/140, mins 134-147 vs 195-256. r2 won every pair,
+  within-trial spread ~5-10ms -> gain beyond noise. DECISION: KEEP, promoted r2 code to src/main.rs
+  (r1 saved /tmp/main-r1-backup.rs, git history has it), deleted the r2 bin. Post-promotion guardrails
+  re-run: 30MB parity PASS, mixed parity PASS, ground truth m5 unknown PASS. Confirmation bench:
+  median 133 / min 129 / RSS 62 (vs Python 562/540/159 matched, 868/717/159 @load28.6) = 4.2x median
+  vs matched baseline. Cumulative records: bench-run runs time/foreman-ops-1/2026-12-31T17:4*.
