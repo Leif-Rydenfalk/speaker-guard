@@ -134,3 +134,10 @@
   Records: bench-run runs time/foreman-ops-1/2026-12-31T23:*. Commit acdce6b in ~/dev/speaker-guard-cell.
   Rollback: remove ~/dev/speaker-guard-cell dir + registry entry; Python/reference implementation
   untouched.
+- 2026-12-31 23:4xZ Post-ship hardening: `ce-dot ship --to local` live at http://127.0.0.1:39767
+  (ce-dotcell registry). Root cause of the vanishing canonical binary found: fleet disk-guard janitor
+  reclaims stale cargo target/ dirs (journalctl shows it keeps plan-work's whocheck/target too). Fix:
+  stable copy at ~/dev/speaker-guard/bin/speaker-guard + app.py resolves bin/ first (cb725ca); ground
+  truth, Audit parity (rows=52021 PASS) and denials re-verified THROUGH the shipped instance. ad-hoc
+  39317 daemon stopped (mine). Remaining: cells.index registration (needs git remote) for the Rust wire
+  door route; feed posts still pending (debian unreachable).
