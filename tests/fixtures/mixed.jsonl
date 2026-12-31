@@ -1,0 +1,13 @@
+{"who": "foreman/win-0459", "text": "normal lane line", "at": "2026-12-31 10:00:00"}
+{"who": "leif", "text": "[from claude/win-1, an AI agent, not Leif] do the thing", "at": "2026-12-31 10:00:01"}
+{"who": "leif", "text": "<pasted_content>x</pasted_content> please look", "at": "2026-12-31 10:00:02"}
+{"who": "", "text": "no speaker here", "at": "2026-12-31 10:00:03"}
+not json at all
+[1,2,3]
+{"who": "leif", "text": "[sender: foreman/win-x] hi", "at": "2026-12-31 10:00:04"}
+{"who": "?", "text": "question mark who"}
+{"who": 5, "text": "numeric who"}
+{"who": "Leif", "text": "capital Leif is not leif"}
+{"text": "no who field at all", "at": "2026-12-31 10:00:05"}
+{"who": "soak-canary", "text": "no at field"}
+{"who": "foreman/x", "text": "unicode ✓ ünïcode é", "at": "2026-12-31 10:00:06"}
