@@ -105,3 +105,32 @@
   POST-EDIT BENCH: median 83 / min 83 / RSS 34 @load1 15.5 vs baseline 82/81 @15.9 = within noise
   (audit path untouched). DECISION: KEEP. Records: bench-run runs time/foreman-ops-1/2026-12-31T21:1*.
   Rollback: git revert this round's commit. Proof doc: ~/ce-files/Agent-Results/speaker-guard-win-3ef2-round4.md.
+- 2026-12-31 23:1xZ Lane foreman/win-2f22 took over from foreman/win-3ef2 (said so in win-3ef2 mailbox).
+  Recon: canonical binary had been cleaned again; rebuilt (cargo build --release 19s). PARITY BEFORE
+  MEASUREMENT: ALL-PASS vs /tmp/sg-win3ef2 reference set — audit json+human byte-identical on frozen
+  30MB tail (rows=52021 PASS exit 0), mixed fixture identical, require-known exit1+stderr identical,
+  ground truth m1 Leif/m2 Ming/m3 Leif/m4 Ming/m5 unknown (m4 field-beats-content, m5 legacy-person
+  unknown), empty FAIL-no-rows fail-closed exit 1. BASELINE (cell:bench.run): median 82/min 81/RSS 33
+  @load1 13.5, readback time/foreman-ops-1/2026-12-31T23:15:26 — matches round-4 records within noise.
+- 2026-12-31 23:3xZ ROUND 5 (bounded, coverage — NOT a perf round): cell-ification per NEXT item 1.
+  Created ~/dev/speaker-guard-cell via `ce-dot new python-api`, replaced scaffold ops with real typed
+  ops over the parity-gated Rust reference binary (all verdict logic stays in the reference; the cell
+  only routes + contains): HealthOp, Check (inline `lines` list <=8MB OR contained `lines_file`;
+  optional require_known act-gate -> ok=false+act_gate=true on ANY unknown), Audit (contained `log`
+  path + bytes tail, exact run_audit summary). Fail-closed everywhere: missing backend -> error, never
+  a guess; bad schema rows -> verdict unknown (reference behaviour); path containment = realpath under
+  $HOME or /tmp, traversal rejected; scratch tempfiles unlinked in finally. dna.json ops + all three
+  schemas (ce-wire/mcp/openapi) regenerated and hash-re-pinned (dna_sha256 58f5e938...). Served on
+  127.0.0.1:39317 (free-port checked first; 8791/8899 collided with live services).
+  VERIFICATION: door default-deny refused a stranger (no token) with zero work done; authenticated
+  round-trip Check on ground truth returned exactly m1 Leif/m2 Ming/m3 Leif/m4 Ming/m5 unknown;
+  denial matrix PASS (traversal rejected, /etc/shadow rejected "outside $HOME or /tmp", non-list lines
+  rejected, act_gate fires on mixed batch); Audit summary on frozen 30MB tail IDENTICAL to the direct
+  binary field-by-field (verdict PASS, rows 52021).
+  BENCH GATE (door overhead measured, not assumed): matched interleaved trials x3 at load1 ~12:
+  direct binary med 82/89/94 min 79/84/84 RSS 33 vs door path (curl+auth+membrane+same 30MB audit)
+  med 103/107/120 min 98/106/104 RSS 9 -> membrane adds ~21-26ms median for HTTP+HMAC auth+python
+  routing; the Rust hot path itself is untouched. KEPT: additive tool, nothing depends on it yet.
+  Records: bench-run runs time/foreman-ops-1/2026-12-31T23:*. Commit acdce6b in ~/dev/speaker-guard-cell.
+  Rollback: remove ~/dev/speaker-guard-cell dir + registry entry; Python/reference implementation
+  untouched.
