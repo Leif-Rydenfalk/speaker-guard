@@ -8,10 +8,15 @@ Audit summary IDENTICAL cell-vs-reference on frozen 30MB tail; ground truth exac
 Door overhead measured: +21-26ms median vs direct binary (HTTP+HMAC+python routing); hot path untouched.
 Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit acdce6b.
 
-1. Ship the cell properly: `ce-dot ship ~/dev/speaker-guard-cell --to local` (or the fleet's canonical
-   placement) so it registers durably instead of an ad-hoc daemon; then re-verify HealthOp + one Check
-   round-trip through `ce cell call speaker.guard Check` (the mesh door, not just localhost HTTP).
-   Until then the binary at ~/dev/speaker-guard/target/release/speaker-guard remains the tool of record.
+1. DONE 2026-12-31 23:4xZ (win-2f22): shipped via `ce-dot ship --to local`; live healthy instance at
+   http://127.0.0.1:39767 (ce-dotcell registry, pid rotates on restart). Ground truth + Audit parity
+   (rows=52021 PASS) + denials re-verified THROUGH the shipped instance. IMPORTANT FINDING: the fleet
+   disk-guard janitor reclaims stale cargo target/ dirs mid-run (that is why the canonical binary kept
+   vanishing); app.py now resolves the reference binary from the stable ~/dev/speaker-guard/bin/ copy
+   first (commit cb725ca), fail-closed unchanged. REMAINING: register in cells.index (needs a git
+   remote for the clone-build-start path) so `ce cell call speaker.guard Check` works over the Rust
+   wire door; until then use the ce-dotcell HTTP route (curl /ops/Check with a ce-dot-v1 token, or
+   `ce-dot call speaker.guard <op> --dev`).
 2. Register in cells.index / tool-catalogue + Trana post so ce-search finds cell:speaker.guard next to
    repo:speaker-guard (README already discoverable for the repo).
 3. Extend `lines` schemas from real samples before adding them: raw mail JSONL shapes, trana thread
