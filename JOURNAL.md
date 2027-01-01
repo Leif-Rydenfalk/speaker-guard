@@ -172,3 +172,20 @@
   and below expected noise at current mesh load (~64). Per hillclimb discipline (never claim gains within
   run-to-run variation) this candidate is parked, not reverted-failed; parallel chunk audit remains the more
   promising lever but needs its own parity+matched-trial round on an idle admitted worker. Both stay in NEXT #6.
+- 2027-01-01 05:2xZ ROUND 7 (lane s-foreman-68ceb8dfc4fb6fe1): NEW `mailbox` lines schema for ce-fleet
+  instance-mailbox rows, grounded in 46 REAL live rows sampled read-only from the local instance store
+  (~/dev/ce-fleet/state/instances.sqlite3 messages; private raw copy kept at
+  ~/.local/state/speaker-guard-samples/mailbox-real.jsonl, never committed). Channel truth established from
+  repo:ce-fleet lib/sender.py: the bus stamps `[sender: <who> · <verified|NOT verified (reason)> · proof: ...]`
+  as prompt line 1 and quote_forgeries() quotes every header-looking body line, so the first-line header IS the
+  channel's own stamp — parsing it is field/header reading, never content inference. Rules: no well-formed
+  header => unknown (real header-less rows open "from foreman/x ..." — text, never a source); unverified leif /
+  transcriber claims => unknown ("someone claiming to be Leif"); otherwise who verbatim with trust=verified|
+  unsigned extra (agent/device/system kinds are identified by the bus stamp itself even when unsigned).
+  Grounded variants verified on real rows: 44/46 known (38 unsigned agent lanes + 6 verified incl. 2 verified
+  transcriber), 2 unknown (header-less), --require-known exit 1 on the mixed file, 0 on an all-known subset.
+  Guardrails ALL PASS before keep: audit byte-parity IDENTICAL vs r6 on frozen tail (rows=44012 PASS, cmp
+  clean); existing fixtures (empty/feed/mixed/newschemas) lines verdicts byte-identical with same exit codes;
+  new anonymized fixture tests/fixtures/mailbox.jsonl 3 known / 4 unknown exactly as designed. Bench
+  (cell:bench.run via bench-run time --runs 3, host load ~211): r6 2/2/3 ms vs r7 2/2/3 ms — WITHIN noise,
+  kept as functional addition (guardrail-neutral), per hillclimb discipline no gain claimed.

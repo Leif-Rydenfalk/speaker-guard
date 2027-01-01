@@ -52,3 +52,11 @@ are channel-parity only where noted; results were already delivered via Trana th
    file; their results were Trana-thread delivered (msg ~1798742550122-076064a3 round-3,
    ~1798751718628-2557a421 v0.1.0), so treat as channel-parity retries only, dedupe first.
 3. Hook-regression flag to foreman/rust-migration — queued 18:35Z by win-8aa5; verify it landed.
+## Round-7 addendum (2027-01-01, lane s-foreman-68ceb8dfc4fb6fe1)
+7. DONE round 7: `mailbox` schema (ce-fleet instance mailbox; bus-header-only, fail-closed unknown), fixtures,
+   guardrails PASS, bench within noise. REMAINING for item 4 (pre-act gate wiring into batch readers): patch
+   `_inbox_sender`/`_inbox_brief` in repo:ce-fleet bin/foreman so the shown sender prefers the DB record's own
+   field/bus header and marks unestablished speakers UNKNOWN instead of guessing. NOTE: bin/foreman carries
+   foreign UNCOMMITTED WIP (ce:// URI scrub hunks ~L1375-1430, mtime 2026-12-29) — leave it untouched, commit
+   hunk-scoped only, announce takeover first. The mailbox schema now gives that patch its judge: pipe claimed
+   rows through `speaker-guard --format lines --require-known`.

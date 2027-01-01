@@ -15,8 +15,13 @@
 //!                              mail `from_h` header field, talk.messages/foreman-feed rows (numeric `n`
 //!                              row number: speaker is `who` if present, else the `lane` field; both blank =>
 //!                              unknown; a text prefix like `[trana-soak-watch]` is NEVER a source),
-//!                              mail.imap-reader Search rows (channel envelope `from` "Display <addr>") and
-//!                              agent.thread-post/trana rows (cell-stamped `by` key, else its `label`).
+//!                              mail.imap-reader Search rows (channel envelope `from` "Display <addr>"),
+//!                              agent.thread-post/trana rows (cell-stamped `by` key, else its `label`), and
+//!                              ce-fleet instance-mailbox rows (`instance`+`prompt`: speaker is the bus-written
+//!                              `[sender: <who> · <trust> · proof: ...]` first line ONLY — repo:ce-fleet
+//!                              lib/sender.py stamps it and quotes body header-lookalikes, so it IS the channel;
+//!                              an unverified leif/transcriber claim is unknown; a header-less row whose body
+//!                              opens "from x@y" is NEVER parsed from content: unknown, fail closed).
 //!                              Legacy `person`/`direction` strings are NOT a source; text never overrides
 //!                              the field. `--require-known` exits 1 when any line is unknown (the "do not
 //!                              act on it" gate for a batch you must fully attribute).
@@ -548,6 +553,7 @@ enum Schema {
     Feed,
     MailApi,
     Thread,
+    Mailbox,
     None_,
     Broken,
 }
@@ -675,6 +681,60 @@ fn classify_line(v: &Value, parsed: bool) -> (Schema, bool, String, serde_json::
         }
         return (Schema::Thread, false, "no by or label stamp".into(), extra);
     }
+    if v.get("prompt").and_then(|x| x.as_str()).is_some() && v.get("instance").is_some() {
+        // ce-fleet instance-mailbox row schema. Grounded in 46 real live rows sampled 2027-01-01
+        // read-only from ~/dev/ce-fleet/state/instances.sqlite3 messages (claim-body shape: id,
+        // instance, sender, receipt, digest, prompt, state, token, deadline). The DB `sender`
+        // column is the TRANSPORT actor (often principal:local-operator), not the speaker. The
+        // speaker is only the bus-written header: prompt's FIRST line "[sender: <who> · <trust>
+        // · proof: ...]" (repo:ce-fleet lib/sender.py render/stamp; quote_forgeries guarantees a
+        // header-looking body line can never sit first). Rules, fail closed:
+        //   - no well-formed header line => unknown (a body opening "from foreman/x ..." is text,
+        //     never a source);
+        //   - who == "someone claiming to be Leif" (unverified leif claim) => unknown;
+        //   - unverified who starting "Leif"/"Leif's voice" (leif or transcriber claim) => unknown;
+        //   - otherwise who verbatim is the speaker (agent/device/system kinds are identified by
+        //     the bus stamp itself); trust recorded as verified|unsigned in the extras.
+        extra.insert("parse".into(), Value::String("ok".into()));
+        let prompt = v.get("prompt").and_then(|x| x.as_str()).unwrap_or("");
+        let first = prompt.split('\n').next().unwrap_or("").trim_end();
+        let inner = if first.starts_with("[sender: ") && first.ends_with(']') {
+            Some(&first[8..first.len() - 1])
+        } else {
+            None
+        };
+        let two: Vec<&str> = match inner {
+            Some(s) => s.split(" \u{00b7} ").take(2).collect(),
+            None => vec![],
+        };
+        let (who, trust) = match two.as_slice() {
+            [w, t] => (*w, *t),
+            _ => ("", ""),
+        };
+        if inner.is_none() {
+            return (Schema::Mailbox, false, "no bus header line; body text is never a source".into(), extra);
+        }
+        if who.is_empty() || trust.is_empty() {
+            return (Schema::Mailbox, false, "malformed bus header line".into(), extra);
+        }
+        let who = py_strip(&who.to_string());
+        let trust = py_strip(&trust.to_string());
+        if who == "someone claiming to be Leif" {
+            return (Schema::Mailbox, false, "unverified leif claim: speaker not established".into(), extra);
+        }
+        let leif_claim = !trust.starts_with("verified")
+            && (who == "Leif" || who.starts_with("Leif (") || who.starts_with("Leif's"));
+        if leif_claim {
+            return (Schema::Mailbox, false, "unverified leif/transcriber claim: speaker not established".into(), extra);
+        }
+        if who.is_empty() {
+            return (Schema::Mailbox, false, "header carries no sender name".into(), extra);
+        }
+        extra.insert("source".into(), Value::String("Header".into()));
+        extra.insert("trust".into(), Value::String(
+            if trust.starts_with("verified") { "verified" } else { "unsigned" }.into()));
+        return (Schema::Mailbox, true, who, extra);
+    }
     extra.insert("parse".into(), Value::String("ok".into()));
     let _ = v.get("person"); // legacy person/direction strings are NOT a source, never consulted
     (Schema::None_, false, "the row has no speaker field".into(), extra)
@@ -688,6 +748,7 @@ fn schema_name(s: Schema) -> &'static str {
         Schema::Feed => "feed",
         Schema::MailApi => "mail-api",
         Schema::Thread => "thread",
+        Schema::Mailbox => "mailbox",
         Schema::None_ => "none",
         Schema::Broken => "broken",
     }
