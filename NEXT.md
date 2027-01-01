@@ -29,8 +29,18 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    Candidate integration point: foreman inbox path + message.aggregate readers (win-6da7 showed those
    rows already carry typed speakers, so the gate should pass them cleanly). The cell's Check op with
    require_known=true is now the callable form of that gate.
-5. Watch: ops-1 ~/.claude/settings.json hook regression (feed post pending) — if a lane confirms the
-   hooks were dropped by accident, restore via rust/foreman-heartbeat/bin/switch-inbox (parity-gated).
+5. CLOSED 2027-01-01 (lane s-foreman-a29d49bed554b89e): hook regression confirmed and fixed on all
+   3 Linux nodes. foreman/rust-migration lane does not exist (say refused), so the flag could not land
+   there; fixed directly instead. debian: foreman-hooks restored 6 hooks (additive diff verified,
+   backup settings.json.bak-20270101-193727, --check OK x3). ops-1: foreman-hooks binary was missing <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+   (broken symlink bin/foreman-hooks -> ~/.local/bin/foreman-hooks); rsynced ~/dev/hooks-run source
+   from debian, native aarch64 build (30s exit 0), installed, hooks restored (--check OK x3,
+   diff 0 removed lines, backups bak-20270101-184153). leif-desk: claude OK already, opencode plugin <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+   + codex hooks restored (--check OK x3, backup hooks.json.bak-20270101-184238). NOTE: the fix path
+   was bin/foreman-hooks (hooks-run preset, idempotent additive keeper), not switch-inbox — switch-inbox
+   only replaces an existing `foreman inbox --hook` entry and cannot add missing hooks. macbook /
+   leif-mac-2 NOT touched (no cargo on macbook per Sacred MacBook Rule; darwin build needs an
+   authorized route) — still open there if their hooks are also affected.
 6. Further hillclimb ideas (each needs its own parity + matched-trial round): arena/intern the who
    strings instead of per-first-sighting to_string; skip serde_json tokenize with a targeted key scan
    (RISKY for duplicate-key last-wins parity — would need a fixture proving equivalence first);

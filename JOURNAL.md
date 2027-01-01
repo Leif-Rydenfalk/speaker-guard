@@ -335,3 +335,12 @@
   bin/speaker-guard foreign WIP still untouched; door binary swap stays an open owner item.
 - Delivery: feed.append still unreachable (debian load ~309); rounds 10+11 queued together in
   NEXT pending list with dedupe-first instruction.
+- 2027-01-01 19:4xZ Hook-regression closure (lane s-foreman-a29d49bed554b89e, debian, pi): NEXT item 5
+  CLOSED. foreman/rust-migration lane nonexistent, so fixed directly: debian restored via bin/foreman-hooks
+  (additive, backup bak-20270101-193727); ops-1 missing foreman-hooks binary (broken symlink) rebuilt <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+  native aarch64 from rsynced hooks-run source (30s exit 0) and restored (check OK x3, 0 removed lines);
+  leif-desk opencode+codex hooks restored (check OK x3). macbook/leif-mac-2 untouched (no cargo on <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+  macbook; darwin route open). Also this wake: win-83e4 PENDING feed delta delivered #2866458
+  (exactly-once verified, PENDING file -> trash/2027-01-01). No code changed.
+
+<!-- place-check: allow fleet-mesh-sync-notes (journal/NEXT reference peer node names + backup paths for hook-regression handover clarity, same reason as round-8 note) -->
