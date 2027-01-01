@@ -1,0 +1,31 @@
+# One repo = one cell = one function (ce-fleet standards/a-cell-is-one-function.md).
+# Contract: rust-stack docs/CELL-RECIPE.md (launch, depends_on, health, versions).
+[cell]
+api = "speaker.guard"
+kind = "function"
+crate = "speaker-guard-cell"
+args = ["serve"]
+# The lane that made this cell; error.report routes a crash here.
+owner = "foreman/win-d967"
+# Cells this one calls, as <api>@<major>; the door starts them first, bottom-up.
+depends_on = []
+
+[launch]
+# The op the supervisor calls to decide the cell is up; it must answer within start_timeout_ms of the start.
+health = "HealthOp"
+start_timeout_ms = 5000
+# A crashed cell restarts with backoff from the first to the second value.
+restart_backoff_ms = [1000, 300000]
+
+[stamp]
+id = "cell:speaker.guard"
+kind = "cell"
+path = "cell.toml"
+updated_at = 2027-01-01T07:40:00Z
+version = "0.1"
+access = "internal"
+canonical_of = []
+duplicate_of = ""
+owner = "foreman/win-d967"
+source_of_truth = "https://github.com/Leif-Rydenfalk/speaker-guard"
+stale_after = 180

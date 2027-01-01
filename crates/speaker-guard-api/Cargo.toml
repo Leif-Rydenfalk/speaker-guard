@@ -1,0 +1,8 @@
+[package]
+name = "speaker-guard-api"
+version = "0.1.0"
+edition = "2021"
+description = "Typed API of the speaker.guard cell: know WHO said each line before you act (types only)"
+
+[dependencies]
+ce-wire = { git = "https://github.com/Leif-Rydenfalk/rust-stack", rev = "8d3ae1f4562dc3c5ae4a3873e21f9f8f272db918", default-features = false, features = ["codec"] }
