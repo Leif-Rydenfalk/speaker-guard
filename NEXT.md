@@ -19,8 +19,10 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    `ce-dot call speaker.guard <op> --dev`).
 2. Register in cells.index / tool-catalogue + Trana post so ce-search finds cell:speaker.guard next to
    repo:speaker-guard (README already discoverable for the repo).
-3. Extend `lines` schemas from real samples before adding them: raw mail JSONL shapes, trana thread
-   posts, chat exports. Do NOT invent schemas without a sample; fail closed to unknown otherwise.
+3. PARTIALLY DONE 2027-01-01 (round 6, commit 5cd31af): mail-api (imap-reader envelope `from`) + thread
+   (cell-stamped `by`/`label`) schemas added from real samples, guardrails PASS. REMAINING: chat-export schema
+   still needs a REAL sample (none found on mesh yet); capture one (WhatsApp/Telegram export through an authorized
+   reader) before extending. Fail-closed unknown unchanged.
 4. Wire as a pre-act check in lanes that batch-read messages: verdict unknown => no draft, no act.
    Candidate integration point: foreman inbox path + message.aggregate readers (win-6da7 showed those
    rows already carry typed speakers, so the gate should pass them cleanly). The cell's Check op with

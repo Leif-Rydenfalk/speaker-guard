@@ -148,3 +148,16 @@
   (d) Trana agent-thread-post posted + read-back verified: thread "speaker-guard", msg id 1798769755917-4ff466b5;
   (e) round-5 feed delivery dedupe-checked: already posted by foreman/win-37e4 (#2865087), no duplicate sent.
   Rollback: remove the cells.index line + rebuild catalog; GitHub repos can be archived.
+- 2027-01-01 03:3xZ ROUND 6 (lane s-foreman-3b08a4f3cf85d550): two NEW lines schemas from REAL live samples only:
+  (1) mail-api — mail.imap-reader Search rows (grounded in 50 real INBOX+Sent rows sampled 2027-01-01 through the
+  cell's own door): speaker is the channel envelope `from` field verbatim; empty/absent => unknown fail-closed.
+  (2) thread — agent.thread-post/trana rows (grounded in real cell-read-back rows via agent.thread-read): speaker is
+  the cell-stamped `by` key, else its short `label`; neither => unknown fail-closed. Text never a source in either.
+  Chat-export schema NOT added: no real chat export sample found on the mesh yet (rule: do not invent schemas
+  without a sample). Guardrails ALL PASS before keep: audit byte-parity IDENTICAL on frozen 30MB tail (cmp clean,
+  52021 rows); existing-schema verdicts invariant (2736-row combined run: exactly the 50 mail rows changed schema,
+  all others byte-identical); new fixtures tests/fixtures/newschemas.jsonl 4/4 verdicts correct incl. both
+  fail-closed paths + --require-known exit 1. Bench (cell:bench.run, 3 interleaved trials + order-flip control at
+  load ~64): r5 med 47/15/19 vs r6 med 17/33/19 min — WITHIN noise, kept as functional addition (guardrail-neutral).
+  Anonymized fixture only in repo; raw real samples stay in private ~/.local/state/speaker-guard-samples/.
+  Commit 5cd31af; pushed GitHub + synced peer checkout; reference bin rebuilt beside the cell membrane.
