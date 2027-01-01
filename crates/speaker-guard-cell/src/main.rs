@@ -171,7 +171,8 @@ fn check(req: CheckReq) -> CheckResp {
             let _ = std::fs::remove_file(&path);
             return fail(format!("temp write failed: {e}"));
         }
-        (Some(path), path.to_string_lossy().into_owned())
+        let log_path = path.to_string_lossy().into_owned();
+        (Some(path), log_path)
     };
     let mut args = vec!["--format", "lines", "--log", log_path.as_str()];
     if req.require_known {
