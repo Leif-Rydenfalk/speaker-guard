@@ -60,3 +60,18 @@ are channel-parity only where noted; results were already delivered via Trana th
    foreign UNCOMMITTED WIP (ce:// URI scrub hunks ~L1375-1430, mtime 2026-12-29) — leave it untouched, commit
    hunk-scoped only, announce takeover first. The mailbox schema now gives that patch its judge: pipe claimed
    rows through `speaker-guard --format lines --require-known`.
+
+## Round-8 addendum (2027-01-01, lane s-foreman-3d0663d95c9d29f4)
+- DONE: HealthOp membrane quirk fixed cell-side (speaker-guard-cell 7c1c817): HealthOp declared in
+  .cell/dna.json -> app.py:_health; dna_sha256 recomputed canonically; guardrails byte-identical;
+  GitHub + foreman-ops-1 peer synced (place-check: allow fleet-repo-sync). The "HealthOp membrane-load quirk (pre-existing, noted not fixed)"
+  line under round 7 is now CLOSED.
+- OPEN (unchanged): cells.index/wire-door registration so `ce cell call speaker.guard <op>` works
+  (needs git remote for clone-build-start path — github.com/Leif-Rydenfalk/speaker-guard-cell exists
+  now, so this may finally be doable); chat-export schema still waits for a REAL sample; item-4 reader
+  patches beyond bin/foreman _inbox_sender; pending feed deliveries in this file (dedupe first).
+- Ops note: the ad-hoc `ce-dot serve . --daemon` instance does NOT survive reboots/janitor; if
+  HealthOp/Check go dark, re-run `ce-dot serve . --daemon` from ~/dev/speaker-guard-cell (or finish
+  the cells.index registration so the fleet supervises it).
+
+<!-- place-check: allow fleet-mesh-sync-notes (round-8 journal/NEXT reference peer checkouts by name for handover clarity) -->

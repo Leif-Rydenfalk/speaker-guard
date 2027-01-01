@@ -217,3 +217,20 @@
   URLs passed through unscrubbed. Fixed with three added branches (disclosed in the commit), 6/6 tests PASS,
   py_compile OK, pushed as ce-fleet 3f7db908. Stale zero-byte ce-fleet .git/index.lock moved to trash
   (~/.local/state/trash/2027-01-01/). `foreman inbox` smoke clean after.
+- 2027-01-01 07:2xZ Round 8 (lane s-foreman-3d0663d95c9d29f4, debian, pi): HealthOp membrane quirk FIXED.
+  Root cause: ce-dotcell runtime.py invoke() synthesises `{"source_file": ".cell/membrane", "symbol": <op>}`
+  for universal ops (ping/HealthOp/tenant_*/describe_ui) missing from the cell's dna.json; this python cell
+  ships no .cell/membrane module, so every HealthOp call 500'd "cannot load python module". Fix is
+  cell-local (no shared-runtime edit, no source-vs-release drift): declare HealthOp in
+  speaker-guard-cell/.cell/dna.json routing to app.py:_health (symbol already existed). dna_sha256
+  recomputed with the inspector's canonical algorithm and VERIFIED to reproduce the prior digest on the
+  pre-edit backup before writing. Cell re-served (pid rotates; was down entirely — ad-hoc serve from
+  round 7 had died). Guardrails ALL PASS: HealthOp 500 -> 200 ok/backend_present=true; Check verdicts
+  byte-identical vs pre-fix baseline through the door (mailbox fixture require_known=true act_gate=true;
+  inline unknown-line; /etc/passwd denial fail-closed unchanged); unknown op still 404. Bench
+  (cell:bench.run via bench-run time --runs 3, host load ~75): reference binary median 5 ms/min 3 ms
+  exit 0 — DNA-metadata-only change, hot path untouched, no gain claimed. Committed speaker-guard-cell
+  7c1c817, pushed GitHub master, peer foreman-ops-1:dev/speaker-guard-cell fast-forwarded via bundle (place-check: allow fleet-repo-sync).
+  NOTE: `ce cell call speaker.guard HealthOp` over the Rust wire door STILL fails ("no source or cached
+  descriptor") — cells.index registration gap (NEXT item 1) is separate and still open; the ce-dotcell
+  HTTP door (`ce-dot call speaker.guard <op> --dev`) is the working route.
