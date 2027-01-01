@@ -1,0 +1,4 @@
+{"date_s": 1798769140, "folder": "inbox", "from": "Example Sender <sender@example.com>", "headers": "From: Example Sender <sender@example.com>\r\nSubject: example\r\n", "message_id": "<abc123@example.com>", "seen": false, "size": 23556, "subject": "[example] sample row", "to": ["owner@example.com"], "uid": 6666}
+{"date_s": 1798768541, "folder": "inbox", "from": "", "headers": "", "message_id": "<def456@example.org>", "seen": true, "size": 100, "subject": "blank from must be unknown", "to": [], "uid": 6667}
+{"at_ms": 1798769756476, "attach": [], "by": "25df8f15853855c4cd2c5769cbc9789bf156534356ffead3b67c2c395f6d8ac1", "id": "1798769755917-4ff466b5", "label": "25df8f15", "refs": [], "reply_to": "", "role": "owner", "text": "example thread row", "thread": "example"}
+{"at_ms": 1798769756477, "attach": [], "id": "1798769755918-aaaaaaa1", "refs": [], "reply_to": "", "role": "owner", "text": "no stamp must be unknown", "thread": "example"}

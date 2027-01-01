@@ -12,9 +12,11 @@
 //!                              talk log `who` field, message.aggregate `speaker` object
 //!                              (Known/SpeakerUnknown, source in ApiField|BubbleSide|Header — the exact
 //!                              rules of repo:plan-work speaker_of, ground-truthed by whocheck/WHO.md),
-//!                              mail `from_h` header field, and talk.messages/foreman-feed rows (numeric `n`
+//!                              mail `from_h` header field, talk.messages/foreman-feed rows (numeric `n`
 //!                              row number: speaker is `who` if present, else the `lane` field; both blank =>
-//!                              unknown; a text prefix like `[trana-soak-watch]` is NEVER a source).
+//!                              unknown; a text prefix like `[trana-soak-watch]` is NEVER a source),
+//!                              mail.imap-reader Search rows (channel envelope `from` "Display <addr>") and
+//!                              agent.thread-post/trana rows (cell-stamped `by` key, else its `label`).
 //!                              Legacy `person`/`direction` strings are NOT a source; text never overrides
 //!                              the field. `--require-known` exits 1 when any line is unknown (the "do not
 //!                              act on it" gate for a batch you must fully attribute).
@@ -544,6 +546,8 @@ enum Schema {
     Aggregate,
     Mail,
     Feed,
+    MailApi,
+    Thread,
     None_,
     Broken,
 }
@@ -637,6 +641,40 @@ fn classify_line(v: &Value, parsed: bool) -> (Schema, bool, String, serde_json::
             return (Schema::Mail, true, fh.to_string(), extra);
         }
     }
+    if v.get("message_id").is_some() {
+        // mail.imap-reader Search row schema. Grounded in 50 real live rows sampled
+        // 2027-01-01 (cell:mail.imap-reader Search INBOX+Sent): every row carries the channel's
+        // own envelope field `from` ("Display Name <addr>"), plus message_id/uid/to/subject.
+        // The envelope field IS the identity; subject/body/text are NEVER consulted. Empty or
+        // absent `from` => unknown, fail closed.
+        extra.insert("parse".into(), Value::String("ok".into()));
+        let fr = py_strip(&py_field_str(v.get("from")));
+        if !fr.is_empty() && fr != "?" {
+            extra.insert("source".into(), Value::String("Header".into()));
+            return (Schema::MailApi, true, fr, extra);
+        }
+        return (Schema::MailApi, false, "no from field".into(), extra);
+    }
+    if v.get("at_ms").and_then(|x| x.as_u64()).is_some() {
+        // agent.thread-post / trana thread row schema. Grounded in real cell-read-back rows
+        // (agent.thread-read Read, 2027-01-01): every row carries the cell's own stamp `by`
+        // (key-derived from the caller's verified key, TRUSTED tier per the attribution skill)
+        // and its short `label`. Speaker is `by` when present, else `label`; text is NEVER a
+        // source. Neither => unknown, fail closed.
+        extra.insert("parse".into(), Value::String("ok".into()));
+        let by = py_strip(&py_field_str(v.get("by")));
+        if !by.is_empty() && by != "?" {
+            extra.insert("source".into(), Value::String("ApiField".into()));
+            return (Schema::Thread, true, by, extra);
+        }
+        let label = py_strip(&py_field_str(v.get("label")));
+        if !label.is_empty() && label != "?" {
+            extra.insert("source".into(), Value::String("ApiField".into()));
+            extra.insert("via".into(), Value::String("label".into()));
+            return (Schema::Thread, true, label, extra);
+        }
+        return (Schema::Thread, false, "no by or label stamp".into(), extra);
+    }
     extra.insert("parse".into(), Value::String("ok".into()));
     let _ = v.get("person"); // legacy person/direction strings are NOT a source, never consulted
     (Schema::None_, false, "the row has no speaker field".into(), extra)
@@ -648,6 +686,8 @@ fn schema_name(s: Schema) -> &'static str {
         Schema::Aggregate => "aggregate",
         Schema::Mail => "mail",
         Schema::Feed => "feed",
+        Schema::MailApi => "mail-api",
+        Schema::Thread => "thread",
         Schema::None_ => "none",
         Schema::Broken => "broken",
     }
