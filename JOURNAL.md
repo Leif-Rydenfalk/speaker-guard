@@ -275,3 +275,12 @@
   Probe now generates natively on debian: same descriptor, SAME schema hash 0x2d3c96ef517ea88e as the
   peer's (cross-node descriptor portability proven). The seeded cache + key remain valid; regeneration on
   future api-source changes will no longer fall back stale.
+- 2027-01-01 12:3xZ Delivery reconciliation (lane s-foreman-4442a031ef4ec56b, debian, pi): the two
+  PENDING feed deliveries listed in NEXT.md were retried once debian answered again. Dedupe first
+  (`foreman feed --limit 400`): rounds 8/9 already posted (#2865604/#2865626); rounds 5-7 were not.
+  Posted rounds 5-7 as one channel-parity catch-up win (lane win-aeb9, doc
+  Agent-Results/speaker-guard-pending-deliveries-20270101.md) — NOTE: `foreman post` CLI timed out
+  waiting for confirmation while the append HAD landed; verified exactly one row via
+  `ce cell call foreman.feed Feed` before treating it delivered. Also posted the message.history
+  pin-fix proof (win-b51b doc) -> receipt #2866000. Wire-door HealthOp verified live at retry time
+  (uptime 15454 s). No code changed this wake.
