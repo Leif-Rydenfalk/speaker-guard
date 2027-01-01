@@ -344,3 +344,22 @@
   (exactly-once verified, PENDING file -> trash/2027-01-01). No code changed.
 
 <!-- place-check: allow fleet-mesh-sync-notes (journal/NEXT reference peer node names + backup paths for hook-regression handover clarity, same reason as round-8 note) -->
+
+## Wake log (2027-01-01 ~20:1xZ, lane s-foreman-8f6c8a54214d6917 on debian) — deliveries closed, interning re-parked WITH MEASURED evidence, no code changed
+- Round-11 feed delivery POSTED + receipt verified: #2866483 (proof doc Agent-Results/speaker-guard-round11-20270101.md).
+  Dedupe-first discipline paid off: round 10 was ALREADY on the feed (#2866189, win-a502 15:14) — zero duplicates made.
+  Hook-regression flag item closed moot (lane nonexistent; #2866470 covers the direct fix). NEXT.md pending lists closed, commit bcf27f8.
+  Attribution note per house rule: the #2866483 row's own sender field reads foreman/win-8c67 (the identity bin/foreman post resolved
+  to for this lane) — recorded from the channel field, never assumed from content.
+- Interning candidate RE-PARKED, now on measured noise instead of assumption alone: rebuilt HEAD baseline on debian (cargo release, 43s,
+  /tmp/sg-r12/base), froze a fresh 30 MB input (tail -c 30000000 | tail -n +2 => /tmp/sg-r12/input.jsonl, 42406 complete rows), captured a
+  16-file guardrail snapshot incl. exit codes. Variance probe (bench-run time --runs 3, load1 ~28): identical-command medians
+  74/89/75/84 ms, mins 63-79 — run-to-run spread ~±10-20%, while the candidate's bounded saving (to_string only on FIRST sighting,
+  few dozen uniques over 42k rows, audit mode only; lines mode has no who_counts at all) is <0.1% of runtime. Effect cannot clear noise
+  at this load; per hillclimb discipline no trial round spent. Retry condition unchanged: only if a later round shows it clearing noise.
+- Chat-export schema re-scan: still ZERO real WhatsApp/Telegram exports on debian (searched home tree maxdepth 4-5 + ~/.local/state;
+  only channel cells/code, no exports). Item stays fail-closed open — no schema invented without a real sample.
+- Item-4 status corrected in NEXT.md: foreman inbox wiring ALREADY LANDED (repo:ce-fleet 58bde5df 2027-01-01 05:40Z, _inbox_sender judges
+  only the bus-stamped [sender:] line, unknown => do-not-act note); bin/foreman tree clean (foreign WIP committed as 3f7db908). Other
+  batch readers remain an owner decision.
+- Wire-door liveness re-verified: `ce cell call speaker.guard HealthOp --on foreman-ops-1` => ok:true uptime 43807 s version 0.1.0. <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity, same reason as round-8 note) -->
