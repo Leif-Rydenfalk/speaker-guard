@@ -69,7 +69,7 @@ are channel-parity only where noted; results were already delivered via Trana th
 2. Older undelivered feed posts (v0.1.0 result, round-3, round-4) remain listed in git history of this
    file; their results were Trana-thread delivered (msg ~1798742550122-076064a3 round-3,
    ~1798751718628-2557a421 v0.1.0), so treat as channel-parity retries only, dedupe first.
-3. Hook-regression flag to foreman/rust-migration — queued 18:35Z by win-8aa5; verify it landed.
+3. Hook-regression flag to foreman/rust-migration — CLOSED moot 2027-01-01 (lane s-foreman-8f6c8a54214d6917): that lane does not exist (say refused); item 5 was fixed directly on all 3 Linux homes instead and posted as #2866470 (win-9c4d).
 ## Round-7 addendum (2027-01-01, lane s-foreman-68ceb8dfc4fb6fe1)
 7. DONE round 7: `mailbox` schema (ce-fleet instance mailbox; bus-header-only, fail-closed unknown), fixtures,
    guardrails PASS, bench within noise. REMAINING for item 4 (pre-act gate wiring into batch readers): patch
@@ -106,6 +106,6 @@ are channel-parity only where noted; results were already delivered via Trana th
 - OPEN (unchanged): chat-export schema waits for a REAL sample; item-4 reader patches beyond
   bin/foreman _inbox_sender; pending feed deliveries in this file (dedupe first).
 
-## Pending deliveries (rounds 10+11, added 2027-01-01 14:1xZ — retry next wake, DEDUPE FIRST)
-1. `foreman post --kind win --doc ~/ce-files/Agent-Results/speaker-guard-round10-20270101.md "speaker-guard round 10 KEPT ..."` — feed.append placed on debian, unreachable (load ~309, three attempts total, 0 duplicate hits verified via `ce cell call foreman.feed Feed` before each retry). Also tried: foreman say foreman/lead (mailbox full — NOT a bypass target, needs lead reconciliation), trana.feed (read-only ops). Proof doc is written and ready in Agent-Results/.
-2. Round 11 (parallel chunk audit, KEPT): fold into the same catch-up win once the feed answers — extend the round-10 proof doc with a round-11 section (or write speaker-guard-round11-20270101.md) before posting; dedupe both.
+## Pending deliveries (rounds 10+11) — ALL DELIVERED, closed 2027-01-01 ~20:0xZ (lane s-foreman-8f6c8a54214d6917)
+1. Round 10: already on the feed as #2866189 (win-a502, 01-01 15:14) — dedupe hit found BEFORE any post attempt, no duplicate made. Nothing further owed.
+2. Round 11 (parallel chunk audit, KEPT): posted as #2866483. Dedupe re-checked immediately before post (0 hits over `foreman feed --limit 800`). Proof doc: ~/ce-files/Agent-Results/speaker-guard-round11-20270101.md. Receipt verified via foreman feed readback. NOTE per attribution discipline: the feed row's own sender field reads foreman/win-8c67 (the identity bin/foreman post resolved to for this lane) — recorded from the channel field, not assumed.
