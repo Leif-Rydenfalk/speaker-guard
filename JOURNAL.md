@@ -363,3 +363,25 @@
   only the bus-stamped [sender:] line, unknown => do-not-act note); bin/foreman tree clean (foreign WIP committed as 3f7db908). Other
   batch readers remain an owner decision.
 - Wire-door liveness re-verified: `ce cell call speaker.guard HealthOp --on foreman-ops-1` => ok:true uptime 43807 s version 0.1.0. <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity, same reason as round-8 note) -->
+
+## Round 12 (2027-01-01 18:4x-19:1xZ, lane s-foreman-a29d49bed554b89e, bench node foreman-ops-1) — read_tail pre-size: KEPT <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+- Experiment: `read_tail` pre-sizes the tail buffer (Vec::with_capacity(min(nbytes, size))) so
+  read_to_end never doubling-grows the 30 MB blob. One bounded hunk, src/main.rs only.
+- Attribution first (no perf on the node): probe builds with env-gated early-continues measured
+  lines mode at 204 ms median = parse+classify 60% / IO+decode+trim 21% / output 19%; audit (61 ms
+  total) carries the fixed 30 MB read as a larger share — expected winner. Probe binaries stayed in
+  /tmp/sg-r12 (never shipped); the leif-path borrowed-text idea was dropped pre-edit (124 leif rows
+  of 52022) and who-string interning confirmed parked (10 unique whos over 52021 rows).
+- Parity gate (aarch64 bench node): 60-file snapshot.sh set BYTE-IDENTICAL base vs cand (diff -r
+  exit 0, exit codes included, frozen tail rows=52021 + all fixtures both modes). Source
+  byte-identical across nodes (md5 pre-edit), so the gate carries to the x86-64 commit tree.
+- Matched interleaved pairs (3x bench-run time --runs 3, load1 drift 13.8->19.4): audit --json
+  base med 83/68/92 min 76/64/80 vs cand med 61/61/73 min 57/56/66 — beyond noise in EVERY pair
+  (-27%/-10%/-21% med). lines neutral over 5 pairs (mins better 4/5, medians mixed under load
+  noise; pair-5 base med293 spike). RSS 33MB unchanged. Records verified: bench-run runs
+  time/foreman-ops-1/2027-01-01T19:0* (23 rows, all exit [0]). <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+- DECISION: KEEP. CHANGELOG 0.3.1. Commit hunk-scoped on debian (canonical d548b95 tree; src/main.rs
+  + CHANGELOG/JOURNAL/NEXT); the ops-1 working copy's duplicate uncommitted hunks discarded after <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+  content-match verification, then ff-synced. bin/speaker-guard foreign WIP untouched everywhere.
+  Door binary swap stays an owner decision (HealthOp ok, uptime 43423 s). Feed win #2866486
+  (dedupe: rounds 10+11 already live #2866189/#2866483 — no duplicate).

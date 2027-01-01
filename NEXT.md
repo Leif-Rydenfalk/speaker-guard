@@ -44,7 +44,9 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    authorized route) — still open there if their hooks are also affected.
 6. Further hillclimb ideas (each needs its own parity + matched-trial round): arena/intern the who
    strings instead of per-first-sighting to_string; skip serde_json tokenize with a targeted key scan
-   (RISKY for duplicate-key last-wins parity — would need a fixture proving equivalence first);
+   (RISKY for duplicate-key last-wins parity — would need a fixture proving equivalence first;
+   round-12 probe attribution: parse+classify = 60% of lines mode — the remaining big target; hazards
+   also include Value number round-trip reformatting vs raw-span copy, e.g. 1.10/1e5);
    ~~parallel chunk audit across cores~~ DONE round 11 (KEPT 2027-01-01: min(cores,8) scoped-thread
    chunks with order-stable merge — concatenated first-sighting orders, summed counts, global-index
    sample replay under the original caps; inputs < workers*4096 lines stay sequential; 60-file +
@@ -54,7 +56,11 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    60-file parity byte-identical incl. new badutf8.jsonl fixture; 3 matched pairs -12% median /
    -18% min / RSS 61->33MB; CHANGELOG 0.2.1).
    Remaining candidate: who-string interning (round-7 parked below noise at load ~64; retry only if
-   a later round shows it clearing noise at current load).
+   a later round shows it clearing noise at current load). Round-12 data corroborates the park: the
+   frozen tail has 10 unique whos over 52021 rows (first-sighting double-to_string fires <=10x,
+   microseconds). Round 12 (probe-attribution follow-up, KEPT): read_tail pre-sizes the tail buffer
+   — audit --json -27%/-10%/-21% median in 3 matched pairs, lines neutral, 60-file parity
+   byte-identical; CHANGELOG 0.3.1; win #2866486.
 
 Rollback: this work is additive (new cell dir + registry entry; Python/reference implementation and
 the Rust binary untouched). Round-level rollback: git revert acdce6b in ~/dev/speaker-guard-cell, or
@@ -110,3 +116,7 @@ are channel-parity only where noted; results were already delivered via Trana th
 ## Pending deliveries (rounds 10+11) — ALL DELIVERED, closed 2027-01-01 ~20:0xZ (lane s-foreman-8f6c8a54214d6917)
 1. Round 10: already on the feed as #2866189 (win-a502, 01-01 15:14) — dedupe hit found BEFORE any post attempt, no duplicate made. Nothing further owed.
 2. Round 11 (parallel chunk audit, KEPT): posted as #2866483. Dedupe re-checked immediately before post (0 hits over `foreman feed --limit 800`). Proof doc: ~/ce-files/Agent-Results/speaker-guard-round11-20270101.md. Receipt verified via foreman feed readback. NOTE per attribution discipline: the feed row's own sender field reads foreman/win-8c67 (the identity bin/foreman post resolved to for this lane) — recorded from the channel field, not assumed.
+3. Round 12 (read_tail pre-size, KEPT): posted as #2866486 (lane s-foreman-a29d49bed554b89e, feed
+   sender field foreman/win-49af — recorded from the channel field). Proof doc:
+   ~/ce-files/Agent-Results/speaker-guard-round12-20270101.md. Dedupe verified before post (rounds
+   10+11 already live #2866189/#2866483 — no duplicate made).

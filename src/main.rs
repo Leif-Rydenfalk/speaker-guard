@@ -258,7 +258,10 @@ fn read_tail(path: &str, nbytes: u64) -> std::io::Result<(Vec<u8>, u64)> {
     let size = f.metadata()?.len();
     let start = size.saturating_sub(nbytes);
     f.seek(SeekFrom::Start(start))?;
-    let mut blob = Vec::new();
+    // Round-12 bounded change: pre-size the tail buffer to the exact expected length so
+    // read_to_end's doubling growth (realloc + ~2x-tail memcpy) never happens. Semantics
+    // identical: same reads, same EOF handling; still grows if the file outpaces the stat.
+    let mut blob = Vec::with_capacity(size.saturating_sub(start) as usize);
     f.read_to_end(&mut blob)?;
     Ok((blob, start))
 }

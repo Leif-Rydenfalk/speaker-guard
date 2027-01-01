@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format follows semver.
 
+## [0.3.1] - 2027-01-01
+### Changed
+- Round 12: `read_tail` pre-sizes the tail buffer to the exact expected length (min(nbytes, size)) so `read_to_end` never doubling-grows a 30 MB blob (realloc + ~2x-tail memcpy). Semantics identical: same reads, same EOF handling; still grows if the file outpaces the stat.
+### Guardrails (all PASS before keep)
+- 60-file output set BYTE-IDENTICAL vs the r11 baseline (audit json+human frozen tail rows=52021 PASS, all fixtures both modes, exit codes; `diff -r` exit 0) — gate run on the aarch64 bench node; source byte-identical across nodes (md5 verified pre-edit).
+- Probe attribution (measurement-only builds, not shipped): lines mode on the frozen tail = parse+classify 60% / IO+decode+trim 21% / output+serialize 19% of 204 ms median — audit carries the fixed 30 MB read as a larger share, the expected winner.
+- Bench (cell:bench.run, bench-run time --runs 3, 3 matched interleaved pairs, frozen 30MB tail, load1 drift 13.8->19.4): audit --json base medians 83/68/92 min 76/64/80 vs cand medians 61/61/73 min 57/56/66 — **-27%/-10%/-21% median, -25%/-12%/-18% min, separation beyond noise in EVERY pair**. lines mode neutral (5 pairs: mins better 4/5, medians mixed under load noise; no regression claimed). RSS 33MB unchanged. Records: bench-run runs time/foreman-ops-1/2027-01-01T19:0* (23 rows, all exit [0]). KEPT. <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+- Closed with data (no code): who-string interning stays parked (frozen tail has 10 unique whos over 52021 rows — first-sighting double-to_string fires <=10x, microseconds; corroborates the d548b95 measured-variance re-park); leif-path borrowed text dropped pre-edit (124 leif rows of 52022, suspect/review_leif=0).
+- Door binary swap remains an owner decision (systemd cell runs the installed cells-dir binary; HealthOp ok, uptime 43423 s at commit time). Feed win #2866486.
+
 ## [0.3.0] - 2027-01-01
 ### Changed
 - Round 11: audit mode audits contiguous row chunks in parallel (`min(cores,8)` workers via scoped threads) with an order-stable merge: per-chunk first-sighting orders concatenated (global tie order invariant), counts summed, first/last bounds combined by the same rule, and sample candidates replayed in global row order under the original shared caps. Inputs below `workers*4096` lines stay strictly sequential.
