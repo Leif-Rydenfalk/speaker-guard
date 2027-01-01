@@ -765,7 +765,18 @@ fn run_lines(path_arg: Option<&str>, nbytes: u64, require_known: bool) -> i32 {
             return 1;
         }
     };
-    let decoded = String::from_utf8_lossy(&blob).into_owned();
+    // Round-10 bounded change: decode in place when the tail is valid UTF-8 (identical pattern to
+    // round 3's audit path) - removes a full copy of the tail (~30 MB alloc+memcpy per call) and
+    // the per-line owned trim String; the lossy fallback keeps byte-identical semantics for
+    // invalid UTF-8 (verified by tests/fixtures/badutf8.jsonl against the r9 baseline).
+    let lossy_fallback;
+    let decoded: &str = match std::str::from_utf8(&blob) {
+        Ok(s) => s,
+        Err(_) => {
+            lossy_fallback = String::from_utf8_lossy(&blob).into_owned();
+            &lossy_fallback
+        }
+    };
     let mut lines: Vec<&str> = decoded.split('\n').collect();
     if start > 0 && !lines.is_empty() {
         lines.remove(0);
@@ -775,7 +786,7 @@ fn run_lines(path_arg: Option<&str>, nbytes: u64, require_known: bool) -> i32 {
     let mut n = 0u64;
     let mut unknown = 0u64;
     for line in lines {
-        let line = py_strip(line);
+        let line = py_strip_ref(line); // round-10: borrowed trim (was an owned String per line)
         if line.is_empty() {
             continue;
         }

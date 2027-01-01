@@ -34,8 +34,12 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
 6. Further hillclimb ideas (each needs its own parity + matched-trial round): arena/intern the who
    strings instead of per-first-sighting to_string; skip serde_json tokenize with a targeted key scan
    (RISKY for duplicate-key last-wins parity — would need a fixture proving equivalence first);
-   parallel chunk audit across cores (output order must stay stable for byte-parity); run_lines could
-   adopt the round-3 in-place decode pattern (needs its own parity round).
+   parallel chunk audit across cores (output order must stay stable for byte-parity); ~~run_lines could
+   adopt the round-3 in-place decode pattern~~ DONE round 10 (KEPT 2027-01-01: in-place decode +
+   borrowed trim in lines mode; 60-file parity byte-identical incl. new badutf8.jsonl fixture;
+   3 matched pairs -12% median / -18% min / RSS 61->33MB; CHANGELOG 0.2.1).
+   Remaining candidates, next up: interning (round-7 parked, retry at lower load) or parallel chunk
+   audit (order-stability design first).
 
 Rollback: this work is additive (new cell dir + registry entry; Python/reference implementation and
 the Rust binary untouched). Round-level rollback: git revert acdce6b in ~/dev/speaker-guard-cell, or

@@ -284,3 +284,26 @@
   `ce cell call foreman.feed Feed` before treating it delivered. Also posted the message.history
   pin-fix proof (win-b51b doc) -> receipt #2866000. Wire-door HealthOp verified live at retry time
   (uptime 15454 s). No code changed this wake.
+
+## Round 10 (2027-01-01 14:0x-14:1xZ, lane session/pi on foreman-ops-1) — run_lines in-place decode: KEPT
+- Experiment (NEXT item-6): `run_lines` adopted the round-3 audit-path pattern — valid-UTF-8 tails
+  decode in place (no full-copy `from_utf8_lossy().into_owned()`), invalid UTF-8 keeps the exact
+  lossy fallback; per-line trim became borrowed (`py_strip_ref`). One bounded change, hot path of
+  lines mode untouched elsewhere.
+- Baseline before edit: built HEAD binary (/tmp/sg-r10/base), snapshotted a 60-file guardrail set
+  (audit json+human on frozen tail30 rows=52021 PASS exit 0; all fixtures mixed/newschemas/feed/
+  mailbox/empty/badutf8 in lines + require-known modes; big-tail lines runs). NEW fixture
+  tests/fixtures/badutf8.jsonl added to exercise the invalid-UTF-8 fallback (unicode who, feed lane
+  fallback, broken line, mail header) — its outputs are part of the parity set.
+- Parity gate: candidate output set BYTE-IDENTICAL to baseline on all 60 files (diff -r clean),
+  including exit codes (require-known fail-closed exit 1 preserved).
+- Matched interleaved trials (3 pairs x bench-run time --runs 3, load1 ~23, frozen 30MB tail):
+  base medians 242/229/229 ms, mins 241/222/228, RSS 61 MB; cand medians 197/201/208 ms, mins
+  187/186/184, RSS 33 MB. Separation beyond noise in every pair (-12% median, -18% min, RSS halved
+  = the removed 30 MB copy). Initial solo baseline 263/231 was pre-warmup, not used for the claim.
+- DECISION: KEEP. Records verified by readback: bench-run runs
+  time/foreman-ops-1/2027-01-01T14:10:31..14:11:04 (7 coll rows, all exit [0]).
+- Commit: hunk-scoped (src/main.rs, CHANGELOG.md, JOURNAL.md, NEXT.md, tests/fixtures/badutf8.jsonl).
+  NOTE: bin/speaker-guard carries foreign uncommitted modifications from another lane — left
+  untouched; the r10 binary is target/release/speaker-guard (+ /tmp/sg-r10/cand). Door/binary swap
+  is an owner decision and stays open.

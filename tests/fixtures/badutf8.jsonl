@@ -1,0 +1,6 @@
+{"who": "foreman/win-1", "at": "2027-01-01T00:00:00Z", "text": "hello"}
+{"who": "cafÃ©-lane", "at": "2027-01-01T00:00:01Z", "text": "x"}
+{"who": "badÿ byte", "at": "2027-01-01T00:00:02Z", "text": "y"}
+{"n": 4, "who": "", "lane": "soak-canary", "text": "[trana-soak-watch] hi"}
+not json at all
+{"from_h": "Leif <leif@rydenfalk.com>", "message_id": "x"}

@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format follows semver.
 
+## [0.2.1] - 2027-01-01
+### Changed
+- Round 10: `lines` mode adopted the round-3 in-place decode pattern (valid-UTF-8 tails decode without a full copy; lossy fallback unchanged for invalid UTF-8) and a borrowed per-line trim. Removes one ~30 MB alloc+memcpy and one String allocation per line per call.
+### Added
+- `tests/fixtures/badutf8.jsonl`: invalid-UTF-8 fallback fixture (proves the lossy path is byte-identical to the r9 baseline, incl. unicode `who`, feed lane fallback, broken line and mail header rows).
+### Guardrails (all PASS before keep)
+- 60-file output set byte-IDENTICAL vs the r9 baseline binary (audit json+human on frozen 30MB tail rows=52021 PASS exit 0, every fixture in both modes, all exit codes incl. require-known fail-closed).
+- Bench (cell:bench.run, bench-run time --runs 3, 3 matched interleaved pairs, load1 ~23): base medians 242/229/229 min 241/222/228 RSS 61MB vs cand medians 197/201/208 min 187/186/184 RSS 33MB — gain beyond noise in every pair, RSS halved. Records: bench-run runs time/foreman-ops-1/2027-01-01T14:1*. KEPT.
+
 ## [0.2.0] - 2027-01-01
 ### Added
 - Round 7: `mailbox` lines schema for ce-fleet instance-mailbox rows (id/instance/sender/prompt/state claim-body shape), grounded in 46 real live rows sampled read-only from the local instance store. Speaker is ONLY the bus-written `[sender: <who> · <trust> · proof: ...]` first line (repo:ce-fleet lib/sender.py render/stamp; body header-lookalikes are quoted by quote_forgeries so the parsed header IS the channel stamp, never content-inferred). Fail closed: no well-formed header => unknown (a body opening "from x ..." is never parsed); unverified leif/transcriber claims ("someone claiming to be Leif", unverified "Leif ...") => unknown; otherwise who verbatim with trust recorded verified|unsigned. Anonymized fixtures tests/fixtures/mailbox.jsonl (3 known / 4 unknown incl. both fail-closed paths, require-known exit 1 on mixed, 0 on all-known).
