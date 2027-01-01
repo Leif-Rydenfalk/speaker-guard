@@ -269,3 +269,9 @@
   STILL OPEN: the ad-hoc ce-dotcell instance on debian (port rotates, pid 2909178) still serves the
   ce-dotcell transport but does not survive reboot — the systemd-supervised wire cell on ops-1 is now
   the durable route. Chat-export schema still waits for a REAL sample.
+- 2027-01-01 08:3xZ Round 9 addendum (same lane): debian's offline ce-wire-gen schema probe REPAIRED —
+  the probe's synthetic lock pins unicode-ident v1.0.26, which debian's cargo cache lacked (only v1.0.27);
+  copied unicode-ident-1.0.26.crate from the peer's ~/.cargo/registry/cache into the same debian path.
+  Probe now generates natively on debian: same descriptor, SAME schema hash 0x2d3c96ef517ea88e as the
+  peer's (cross-node descriptor portability proven). The seeded cache + key remain valid; regeneration on
+  future api-source changes will no longer fall back stale.
