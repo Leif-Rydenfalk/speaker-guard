@@ -167,3 +167,8 @@
   HTTP+HMAC+python routing. Confirms win-6da7's expectation: batch-readers whose rows carry typed speakers pass
   the gate cleanly; wiring the gate INTO those readers stays open (NEXT item 4) but its riskiest assumption is
   now measured, not assumed.
+- 2027-01-01 04:0xZ Round-7 scouting (no trial run): examined the interning candidate — who_counts.to_string()
+  fires only on FIRST sighting of a speaker (few dozen uniques over 52021 rows), so the alloc saving is bounded
+  and below expected noise at current mesh load (~64). Per hillclimb discipline (never claim gains within
+  run-to-run variation) this candidate is parked, not reverted-failed; parallel chunk audit remains the more
+  promising lever but needs its own parity+matched-trial round on an idle admitted worker. Both stay in NEXT #6.
