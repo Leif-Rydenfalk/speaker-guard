@@ -234,3 +234,38 @@
   NOTE: `ce cell call speaker.guard HealthOp` over the Rust wire door STILL fails ("no source or cached
   descriptor") — cells.index registration gap (NEXT item 1) is separate and still open; the ce-dotcell
   HTTP door (`ce-dot call speaker.guard <op> --dev`) is the working route.
+- 2027-01-01 08:1xZ Round 9 (lane s-foreman-3d0663d95c9d29f4, debian+foreman-ops-1, pi): speaker.guard is now a
+  REAL wire-door cell — `ce cell call speaker.guard <op>` works. What landed:
+  (1) crates/speaker-guard-api: ce_wire::api! block (SpeakerGuard = "speaker.guard" v1; ops 1 HealthOp,
+  2 Check(CheckReq)->CheckResp, 3 Audit(AuditReq)->AuditResp; typed Verdict mirroring the reference
+  binary's --format lines record). crates/speaker-guard-cell: blocking-door server (std threads, no async)
+  that routes to the SAME parity-gated reference binary via subprocess — membrane-identical semantics:
+  path containment ($HOME or /tmp, no traversal, must be file), 8MB inline cap, 64MB audit cap,
+  require_known act gate, fail-closed errors never guesses. `selftest [file]` runs Check without the door.
+  CLI core (src/main.rs) UNTOUCHED — parity gate preserved by construction. cell.toml manifest
+  (crate=speaker-guard-cell, args=[serve], health=HealthOp, owner=foreman/win-d967).
+  (2) cells.index (rust-stack 0fb1da6, pushed): speaker.guard repointed from the ce-dotcell python
+  membrane repo to repo:speaker-guard (the wire cell). DISCLOSURE: that commit also swept 3 pre-existing
+  uncommitted index lines from other lanes (browser.task-run, cad.layout-sheets, nothing.screen) —
+  additive registrations, preserved not lost, same situation as round 7's swept WIP; authors please confirm.
+  (3) ops-1: native aarch64 reference binary built (bin/speaker-guard was a copied x86_64 ELF that could
+  not execute — Exec format error; old copy moved to ~/.local/state/trash/2027-01-01/), wire cell built,
+  `ce up speaker.guard` -> systemd-supervised on foreman-ops-1 (0.1.0). Verified THROUGH the door from
+  debian: HealthOp ok (uptime counting); Check fixture require_known=true -> ok=false act_gate=true
+  3 known/4 unknown, 11 ms in-cell (identical to ce-dotcell membrane + selftest); a real known mailbox
+  line -> ok=true act_gate=false; /etc/passwd -> "path rejected: outside $HOME or /tmp" fail-closed.
+  (4) Descriptor: debian's ce-wire-gen schema probe fails offline (unicode-ident v1.0.26 not in the
+  local cargo cache — same failure cell.search shows); generated the descriptor on ops-1 (ce-wire-gen,
+  schema 0x2d3c96ef517ea88e), seeded ~/.cache/ce/wire/speaker.guard.json + matching .key (fnv of the
+  api source, same path on both nodes) so `ce cell ops speaker.guard` resolves on debian. Root fix for
+  the offline cache is separate fleet work.
+  (5) Guardrails: selftest + wire verdicts byte-identical across the three transports (CLI, ce-dotcell
+  membrane, wire cell) on the mailbox fixture; denials fail closed everywhere. Bench (cell:bench.run,
+  bench-run time --runs 3, debian load ~304): reference binary median 2 ms/min 2 ms exit 0 — unchanged
+  hot path, no gain claimed. Wire-door in-cell Check 11 ms vs ce-dotcell door 38 ms (round 7) —
+  different measurement paths, noted not claimed.
+  (6) History: ops-1 had applied the E0382 fix as its own commit (8da96c2) while debian had 3b29d09
+  (identical content); merged on ops-1 (de45bef) — no work lost on either side.
+  STILL OPEN: the ad-hoc ce-dotcell instance on debian (port rotates, pid 2909178) still serves the
+  ce-dotcell transport but does not survive reboot — the systemd-supervised wire cell on ops-1 is now
+  the durable route. Chat-export schema still waits for a REAL sample.
