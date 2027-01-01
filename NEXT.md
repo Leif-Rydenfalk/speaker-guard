@@ -24,6 +24,8 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    still needs a REAL sample (none found on mesh yet); capture one (WhatsApp/Telegram export through an authorized
    reader) before extending. Fail-closed unknown unchanged.
 4. Wire as a pre-act check in lanes that batch-read messages: verdict unknown => no draft, no act.
+   PRE-VERIFIED 2027-01-01: Check(require_known=true) through the shipped door on 20 real talk.messages rows =
+   20/20 known, act_gate false, 6.85 ms end-to-end. Remaining: patch the readers themselves (owner decision).
    Candidate integration point: foreman inbox path + message.aggregate readers (win-6da7 showed those
    rows already carry typed speakers, so the gate should pass them cleanly). The cell's Check op with
    require_known=true is now the callable form of that gate.

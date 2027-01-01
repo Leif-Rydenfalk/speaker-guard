@@ -161,3 +161,9 @@
   load ~64): r5 med 47/15/19 vs r6 med 17/33/19 min — WITHIN noise, kept as functional addition (guardrail-neutral).
   Anonymized fixture only in repo; raw real samples stay in private ~/.local/state/speaker-guard-samples/.
   Commit 5cd31af; pushed GitHub + synced peer checkout; reference bin rebuilt beside the cell membrane.
+- 2027-01-01 03:5xZ Item-4 verification (lane s-foreman-3b08a4f3cf85d550): Check(require_known=true) run THROUGH
+  the shipped cell door (ce-dot call speaker.guard Check, ce-dot-v1 auth) on 20 REAL live talk.messages rows
+  captured via cell:talk.messages List: 20/20 verdict known, schema feed, act_gate false, latency 6.85 ms incl.
+  HTTP+HMAC+python routing. Confirms win-6da7's expectation: batch-readers whose rows carry typed speakers pass
+  the gate cleanly; wiring the gate INTO those readers stays open (NEXT item 4) but its riskiest assumption is
+  now measured, not assumed.
