@@ -91,3 +91,6 @@ are channel-parity only where noted; results were already delivered via Trana th
   ad-hoc ce-dotcell serve (owner decision; the membrane repo stays for the ce-dotcell transport).
 - OPEN (unchanged): chat-export schema waits for a REAL sample; item-4 reader patches beyond
   bin/foreman _inbox_sender; pending feed deliveries in this file (dedupe first).
+
+## Pending deliveries (round 10, added 2027-01-01 14:1xZ — retry next wake, DEDUPE FIRST)
+1. `foreman post --kind win --doc ~/ce-files/Agent-Results/speaker-guard-round10-20270101.md "speaker-guard round 10 KEPT ..."` — feed.append placed on debian, unreachable (load ~309, two attempts, 0 duplicate hits verified via `ce cell call foreman.feed Feed` before retrying). Also tried: foreman say foreman/lead (mailbox full — NOT a bypass target, needs lead reconciliation), trana.feed (read-only ops). Proof doc is written and ready in Agent-Results/.
