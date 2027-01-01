@@ -73,9 +73,15 @@ are channel-parity only where noted; results were already delivered via Trana th
    parity-gated reference; denial matrix PASS; audit parity identical; door overhead +21-26ms measured>"`
    — post when debian answers again (owner: fleet/debian recovery). Proof doc: write
    ~/ce-files/Agent-Results/speaker-guard-win-2f22-round5.md first.
+   CLOSED 2027-01-01: the round-5 result went out in the rounds 5-7 channel-parity catch-up
+   (#2865996, win-aeb9; reconciliation note #2866002) — the standalone proof doc was never needed;
+   nothing further owed.
 2. Older undelivered feed posts (v0.1.0 result, round-3, round-4) remain listed in git history of this
    file; their results were Trana-thread delivered (msg ~1798742550122-076064a3 round-3,
    ~1798751718628-2557a421 v0.1.0), so treat as channel-parity retries only, dedupe first.
+   CLOSED 2027-01-01 (lane s-foreman-a29d49bed554b89e): posted as one catch-up #2866509 after deep
+   dedupe (0 hits over `foreman feed --limit 2000`); proof doc
+   Agent-Results/speaker-guard-v010-r3-r4-catchup-20270101.md.
 3. Hook-regression flag to foreman/rust-migration — CLOSED moot 2027-01-01 (lane s-foreman-8f6c8a54214d6917): that lane does not exist (say refused); item 5 was fixed directly on all 3 Linux homes instead and posted as #2866470 (win-9c4d).
 ## Round-7 addendum (2027-01-01, lane s-foreman-68ceb8dfc4fb6fe1)
 7. DONE round 7: `mailbox` schema (ce-fleet instance mailbox; bus-header-only, fail-closed unknown), fixtures,
