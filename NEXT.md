@@ -34,12 +34,16 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
 6. Further hillclimb ideas (each needs its own parity + matched-trial round): arena/intern the who
    strings instead of per-first-sighting to_string; skip serde_json tokenize with a targeted key scan
    (RISKY for duplicate-key last-wins parity — would need a fixture proving equivalence first);
-   parallel chunk audit across cores (output order must stay stable for byte-parity); ~~run_lines could
-   adopt the round-3 in-place decode pattern~~ DONE round 10 (KEPT 2027-01-01: in-place decode +
-   borrowed trim in lines mode; 60-file parity byte-identical incl. new badutf8.jsonl fixture;
-   3 matched pairs -12% median / -18% min / RSS 61->33MB; CHANGELOG 0.2.1).
-   Remaining candidates, next up: interning (round-7 parked, retry at lower load) or parallel chunk
-   audit (order-stability design first).
+   ~~parallel chunk audit across cores~~ DONE round 11 (KEPT 2027-01-01: min(cores,8) scoped-thread
+   chunks with order-stable merge — concatenated first-sighting orders, summed counts, global-index
+   sample replay under the original caps; inputs < workers*4096 lines stay sequential; 60-file +
+   adversarial stress parity byte-identical via tests/gen-stress.py seed 42; -35% median / -30% min
+   audit --json @load~19; CHANGELOG 0.3.0); ~~run_lines could adopt the round-3 in-place decode
+   pattern~~ DONE round 10 (KEPT 2027-01-01: in-place decode + borrowed trim in lines mode;
+   60-file parity byte-identical incl. new badutf8.jsonl fixture; 3 matched pairs -12% median /
+   -18% min / RSS 61->33MB; CHANGELOG 0.2.1).
+   Remaining candidate: who-string interning (round-7 parked below noise at load ~64; retry only if
+   a later round shows it clearing noise at current load).
 
 Rollback: this work is additive (new cell dir + registry entry; Python/reference implementation and
 the Rust binary untouched). Round-level rollback: git revert acdce6b in ~/dev/speaker-guard-cell, or
@@ -92,5 +96,6 @@ are channel-parity only where noted; results were already delivered via Trana th
 - OPEN (unchanged): chat-export schema waits for a REAL sample; item-4 reader patches beyond
   bin/foreman _inbox_sender; pending feed deliveries in this file (dedupe first).
 
-## Pending deliveries (round 10, added 2027-01-01 14:1xZ — retry next wake, DEDUPE FIRST)
-1. `foreman post --kind win --doc ~/ce-files/Agent-Results/speaker-guard-round10-20270101.md "speaker-guard round 10 KEPT ..."` — feed.append placed on debian, unreachable (load ~309, two attempts, 0 duplicate hits verified via `ce cell call foreman.feed Feed` before retrying). Also tried: foreman say foreman/lead (mailbox full — NOT a bypass target, needs lead reconciliation), trana.feed (read-only ops). Proof doc is written and ready in Agent-Results/.
+## Pending deliveries (rounds 10+11, added 2027-01-01 14:1xZ — retry next wake, DEDUPE FIRST)
+1. `foreman post --kind win --doc ~/ce-files/Agent-Results/speaker-guard-round10-20270101.md "speaker-guard round 10 KEPT ..."` — feed.append placed on debian, unreachable (load ~309, three attempts total, 0 duplicate hits verified via `ce cell call foreman.feed Feed` before each retry). Also tried: foreman say foreman/lead (mailbox full — NOT a bypass target, needs lead reconciliation), trana.feed (read-only ops). Proof doc is written and ready in Agent-Results/.
+2. Round 11 (parallel chunk audit, KEPT): fold into the same catch-up win once the feed answers — extend the round-10 proof doc with a round-11 section (or write speaker-guard-round11-20270101.md) before posting; dedupe both.

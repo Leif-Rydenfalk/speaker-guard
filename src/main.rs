@@ -315,6 +315,122 @@ fn classify_talk(r: &Row) -> (Bucket, std::borrow::Cow<'_, str>) {
     (Bucket::Ok, Cow::Owned(who))
 }
 
+/// Round-11 bounded change: one contiguous chunk of rows, audited independently.
+/// Order-stable merge reproduces sequential semantics exactly:
+///  - who_order: chunks are contiguous in row order, so concatenating their first-sighting
+///    orders and deduping keeps the global first-seen order (top_who tie order invariant);
+///  - counts sum;
+///  - first_at/last_at combine by the same <=/>= bound rule (equal strings interchangeable);
+///  - samples: candidates carry their GLOBAL row index; sorting by index and replaying the
+///    original shared caps (missing/suspect <5, review <8) reproduces the sequential push
+///    sequence exactly — acceptance per kind is a prefix (the shared length is monotone), so
+///    each chunk keeping its first 24 candidates per kind can never drop a candidate the
+///    sequential run would have pushed (at most 8 are ever pushed in total).
+struct ChunkResult {
+    total: u64,
+    missing: u64,
+    suspect: u64,
+    review: u64,
+    broken: u64,
+    who_order: Vec<String>,
+    who_counts: HashMap<String, u64>,
+    first_at: Option<String>,
+    last_at: Option<String>,
+    samples: Vec<(usize, u8, String)>, // (global row index, kind 0=missing 1=suspect 2=review, preview)
+}
+
+fn audit_slice(lines: &[&str], base: usize) -> ChunkResult {
+    let mut r = ChunkResult {
+        total: 0,
+        missing: 0,
+        suspect: 0,
+        review: 0,
+        broken: 0,
+        who_order: Vec::new(),
+        who_counts: HashMap::new(),
+        first_at: None,
+        last_at: None,
+        samples: Vec::new(),
+    };
+    let mut kept = [0usize; 3];
+    for (i, line0) in lines.iter().enumerate() {
+        let line = py_strip_ref(line0); // round-3: borrowed trim
+        if line.is_empty() {
+            continue;
+        }
+        if !line.starts_with('{') {
+            r.broken += 1;
+            continue;
+        }
+        let row: Row = match serde_json::from_str(line) {
+            Ok(v) => v,
+            Err(_) => {
+                r.broken += 1;
+                continue;
+            }
+        };
+        r.total += 1;
+        if let Some(at) = row.at.as_ref() {
+            if let Value::String(s) = at {
+                if !s.is_empty() {
+                    match &r.first_at {
+                        Some(cur) if cur <= s => {}
+                        _ => r.first_at = Some(s.clone()),
+                    }
+                    match &r.last_at {
+                        Some(cur) if cur >= s => {}
+                        _ => r.last_at = Some(s.clone()),
+                    }
+                }
+            }
+        }
+        let (bucket, who) = classify_talk(&row);
+        match bucket {
+            Bucket::Missing => {
+                r.missing += 1;
+                if kept[0] < 24 {
+                    kept[0] += 1;
+                    let cut: String = line.chars().take(120).collect();
+                    r.samples.push((base + i, 0, format!("missing: {cut}")));
+                }
+                continue;
+            }
+            Bucket::Ok | Bucket::Suspect | Bucket::Review => {
+                match r.who_counts.get_mut(who.as_ref()) {
+                    Some(c) => *c += 1,
+                    None => {
+                        r.who_order.push(who.to_string());
+                        r.who_counts.insert(who.to_string(), 1);
+                    }
+                }
+            }
+        }
+        match bucket {
+            Bucket::Suspect => {
+                r.suspect += 1;
+                if kept[1] < 24 {
+                    kept[1] += 1;
+                    let text = py_lstrip(&py_field_str(row.text.as_ref()));
+                    let cut: String = text.chars().take(120).collect();
+                    r.samples.push((base + i, 1, format!("suspect: {cut}")));
+                }
+            }
+            Bucket::Review => {
+                r.review += 1;
+                if kept[2] < 24 {
+                    kept[2] += 1;
+                    let text = py_lstrip(&py_field_str(row.text.as_ref()));
+                    let cut: String = text.chars().take(120).collect();
+                    r.samples.push((base + i, 2, format!("review: {cut}")));
+                }
+            }
+            Bucket::Ok => {}
+            Bucket::Missing => unreachable!("missing lines continue above"),
+        }
+    }
+    r
+}
+
 // ---------------------------------------------------------------- mode A: audit parity
 
 fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
@@ -355,6 +471,33 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
         lines.remove(0); // the first line may be cut mid-row
     }
 
+    // Round-11 bounded change: audit contiguous chunks in parallel with an order-stable merge
+    // (see ChunkResult). Small inputs stay sequential so tiny batches pay no thread cost.
+    let np = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1);
+    let workers = np.min(8);
+    let nlines = lines.len();
+    let results: Vec<ChunkResult> = if workers >= 2 && nlines >= workers * 4096 {
+        let chunk = nlines.div_ceil(workers);
+        std::thread::scope(|s| {
+            let mut hs = Vec::with_capacity(workers);
+            let mut off = 0usize;
+            while off < nlines {
+                let take = chunk.min(nlines - off);
+                let sl = &lines[off..off + take];
+                let base = off;
+                hs.push(s.spawn(move || audit_slice(sl, base)));
+                off += take;
+            }
+            hs.into_iter()
+                .map(|h| h.join().expect("speaker-guard audit worker panicked"))
+                .collect()
+        })
+    } else {
+        vec![audit_slice(&lines, 0)]
+    };
+
     let mut total: u64 = 0;
     let mut missing: u64 = 0;
     let mut suspect: u64 = 0;
@@ -364,80 +507,43 @@ fn run_audit(path_arg: Option<&str>, nbytes: u64, as_json: bool) -> i32 {
     let mut who_counts: HashMap<String, u64> = HashMap::new();
     let mut first_at: Option<String> = None;
     let mut last_at: Option<String> = None;
+    let mut cand: Vec<(usize, u8, String)> = Vec::new();
+    for cr in results {
+        total += cr.total;
+        missing += cr.missing;
+        suspect += cr.suspect;
+        review += cr.review;
+        broken += cr.broken;
+        for w in &cr.who_order {
+            let c = cr.who_counts.get(w).copied().unwrap_or(0);
+            match who_counts.get_mut(w) {
+                Some(t) => *t += c,
+                None => {
+                    who_order.push(w.clone());
+                    who_counts.insert(w.clone(), c);
+                }
+            }
+        }
+        if let Some(s) = cr.first_at {
+            match &first_at {
+                Some(cur) if cur.as_str() <= s.as_str() => {}
+                _ => first_at = Some(s),
+            }
+        }
+        if let Some(s) = cr.last_at {
+            match &last_at {
+                Some(cur) if cur.as_str() >= s.as_str() => {}
+                _ => last_at = Some(s),
+            }
+        }
+        cand.extend(cr.samples);
+    }
+    cand.sort_by_key(|c| c.0);
     let mut samples: Vec<String> = Vec::new();
-
-    for line in lines {
-        let line = py_strip_ref(line); // round-3: borrowed trim (was an owned String per line)
-        if line.is_empty() {
-            continue;
-        }
-        if !line.starts_with('{') {
-            broken += 1;
-            continue;
-        }
-        let r: Row = match serde_json::from_str(line) {
-            Ok(v) => v,
-            Err(_) => {
-                broken += 1;
-                continue;
-            }
-        };
-        total += 1;
-        if let Some(at) = r.at.as_ref() {
-            if let Value::String(s) = at {
-                if !s.is_empty() {
-                    // round-3: assign only when the bound actually improves (was 2 clones per line)
-                    match &first_at {
-                        Some(cur) if cur <= s => {}
-                        _ => first_at = Some(s.clone()),
-                    }
-                    match &last_at {
-                        Some(cur) if cur >= s => {}
-                        _ => last_at = Some(s.clone()),
-                    }
-                }
-            }
-        }
-        let (bucket, who) = classify_talk(&r);
-        match bucket {
-            Bucket::Missing => {
-                missing += 1;
-                if samples.len() < 5 {
-                    let cut: String = line.chars().take(120).collect();
-                    samples.push(format!("missing: {cut}"));
-                }
-                continue;
-            }
-            Bucket::Ok | Bucket::Suspect | Bucket::Review => {
-                // round-3: borrowed fast path; owned inserts only on first sighting of a speaker
-                match who_counts.get_mut(who.as_ref()) {
-                    Some(c) => *c += 1,
-                    None => {
-                        who_order.push(who.to_string());
-                        who_counts.insert(who.to_string(), 1);
-                    }
-                }
-            }
-        }
-        match bucket {
-            Bucket::Suspect => {
-                suspect += 1;
-                if samples.len() < 5 {
-                    let text = py_lstrip(&py_field_str(r.text.as_ref()));
-                    let cut: String = text.chars().take(120).collect();
-                    samples.push(format!("suspect: {cut}"));
-                }
-            }
-            Bucket::Review => {
-                review += 1;
-                if samples.len() < 8 {
-                    let text = py_lstrip(&py_field_str(r.text.as_ref()));
-                    let cut: String = text.chars().take(120).collect();
-                    samples.push(format!("review: {cut}"));
-                }
-            }
-            Bucket::Ok => {}
-            Bucket::Missing => unreachable!("missing lines continue above"),
+    for (_, kind, s) in cand {
+        let cap = if kind == 2 { 8 } else { 5 };
+        if samples.len() < cap {
+            samples.push(s);
         }
     }
 

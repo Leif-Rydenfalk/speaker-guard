@@ -307,3 +307,31 @@
   NOTE: bin/speaker-guard carries foreign uncommitted modifications from another lane — left
   untouched; the r10 binary is target/release/speaker-guard (+ /tmp/sg-r10/cand). Door/binary swap
   is an owner decision and stays open.
+
+## Round 11 (2027-01-01 14:15-14:2xZ, lane session/pi on foreman-ops-1) — parallel chunk audit: KEPT
+- Experiment (NEXT item-6): audit mode splits the row range into contiguous chunks and audits them
+  on `min(cores,8)` scoped threads; order-stable merge keeps byte-parity: per-chunk first-sighting
+  orders concatenated + deduped (global top_who tie order), counts summed, first/last bounds by the
+  same <=/>= rule, sample candidates carry GLOBAL row indices and are replayed under the original
+  shared caps (missing/suspect <5, review <8). Acceptance per kind is a prefix (shared length is
+  monotone), so per-chunk retention of the first 24 candidates/kind can never drop a sequential
+  push (<=8 pushed total). Inputs < workers*4096 lines stay strictly sequential (tiny batches pay
+  no thread cost); empty/broken paths unchanged.
+- Baseline: r10-kept binary (/tmp/sg-r11/base), 60-file guardrail snapshot; sanity diff vs the
+  round-10 set confirmed identical outputs.
+- Parity gate PASS twice: (1) 60-file set BYTE-IDENTICAL (diff -r clean, exit codes included —
+  frozen tail 52021 rows exercises the parallel path itself since 52021 >= 8*4096); (2) NEW
+  adversarial stress input tests/gen-stress.py (seed 42, 40968 lines): count ties across chunks,
+  first-sighting order != sorted, past-cap missing/suspect/review candidates, non-monotonic
+  timestamps, broken lines between chunks — audit --json AND human byte-identical vs baseline,
+  same exit codes (FAIL verdict on purpose-built unknowns, as designed). Generator reproduces
+  its asset byte-for-byte (verified with cmp).
+- Matched interleaved trials (3 pairs x bench-run time --runs 3, load1 ~19.3, frozen tail,
+  audit --json): base medians 94/94/82 ms mins 91/80/79 RSS 33MB; cand medians 61/58/57 ms mins
+  58/55/55 RSS 36MB. **-35% median / -30% min**, separation beyond noise in every pair. RSS +3MB
+  = worker stacks; noted, not claimed. Readback verified: bench-run runs
+  time/foreman-ops-1/2027-01-01T14:1*. DECISION: KEEP. CHANGELOG 0.3.0.
+- Commit hunk-scoped (src/main.rs, tests/gen-stress.py, CHANGELOG.md, JOURNAL.md, NEXT.md).
+  bin/speaker-guard foreign WIP still untouched; door binary swap stays an open owner item.
+- Delivery: feed.append still unreachable (debian load ~309); rounds 10+11 queued together in
+  NEXT pending list with dedupe-first instruction.

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format follows semver.
 
+## [0.3.0] - 2027-01-01
+### Changed
+- Round 11: audit mode audits contiguous row chunks in parallel (`min(cores,8)` workers via scoped threads) with an order-stable merge: per-chunk first-sighting orders concatenated (global tie order invariant), counts summed, first/last bounds combined by the same rule, and sample candidates replayed in global row order under the original shared caps. Inputs below `workers*4096` lines stay strictly sequential.
+### Added
+- `tests/gen-stress.py`: deterministic multi-chunk stress generator (seed 42) forcing the parallel path with count ties, boundary first-sightings, past-cap missing/suspect/review candidates, non-monotonic timestamps and broken lines; reproduces its parity asset byte-for-byte.
+### Guardrails (all PASS before keep)
+- 60-file output set BYTE-IDENTICAL vs the r10 baseline (audit json+human frozen tail rows=52021 PASS, all fixtures both modes, exit codes).
+- Adversarial stress input (40968 lines > parallel threshold): audit --json AND human byte-identical vs baseline, same exit codes (FAIL on purpose-built unknowns).
+- Bench (cell:bench.run, bench-run time --runs 3, 3 matched interleaved pairs, load1 ~19.3, frozen 30MB tail, audit --json): base medians 94/94/82 min 91/80/79 RSS 33MB vs cand medians 61/58/57 min 58/55/55 RSS 36MB — **-35% median / -30% min**, separation beyond noise in every pair; RSS +3MB (worker stacks) noted, not claimed. Records: bench-run runs time/foreman-ops-1/2027-01-01T14:1*. KEPT.
+
 ## [0.2.1] - 2027-01-01
 ### Changed
 - Round 10: `lines` mode adopted the round-3 in-place decode pattern (valid-UTF-8 tails decode without a full copy; lossy fallback unchanged for invalid UTF-8) and a borrowed per-line trim. Removes one ~30 MB alloc+memcpy and one String allocation per line per call.
