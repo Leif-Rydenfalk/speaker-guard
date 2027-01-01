@@ -75,3 +75,15 @@ are channel-parity only where noted; results were already delivered via Trana th
   the cells.index registration so the fleet supervises it).
 
 <!-- place-check: allow fleet-mesh-sync-notes (round-8 journal/NEXT reference peer checkouts by name for handover clarity) -->
+
+## Round-9 addendum (2027-01-01, lane s-foreman-3d0663d95c9d29f4)
+- DONE: wire-door cell live — `ce cell call speaker.guard HealthOp|Check|Audit --on foreman-ops-1` works
+  (systemd-supervised, built by `ce up speaker.guard` on ops-1; cells.index repointed to this repo).
+  The "cells.index/wire-door registration" open item from round 8 is CLOSED.
+- OPEN: debian ce-wire-gen offline schema probe (unicode-ident v1.0.26 missing from debian's cargo cache) —
+  descriptor currently seeded from ops-1 output; fix the cache or generate descriptors on ops-1.
+- OPEN: the ce-dotcell python membrane (repo:speaker-guard-cell) and the wire cell now both answer
+  speaker.guard over different transports; if the fleet standardises on the wire door, retire the
+  ad-hoc ce-dotcell serve (owner decision; the membrane repo stays for the ce-dotcell transport).
+- OPEN (unchanged): chat-export schema waits for a REAL sample; item-4 reader patches beyond
+  bin/foreman _inbox_sender; pending feed deliveries in this file (dedupe first).
