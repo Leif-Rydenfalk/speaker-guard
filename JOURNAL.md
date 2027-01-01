@@ -189,3 +189,24 @@
   new anonymized fixture tests/fixtures/mailbox.jsonl 3 known / 4 unknown exactly as designed. Bench
   (cell:bench.run via bench-run time --runs 3, host load ~211): r6 2/2/3 ms vs r7 2/2/3 ms — WITHIN noise,
   kept as functional addition (guardrail-neutral), per hillclimb discipline no gain claimed.
+- 2027-01-01 05:4xZ Door + wiring (lane s-foreman-68ceb8dfc4fb6fe1, same round): (1) REPAIRED fleet tooling
+  found in the way: ~/dev/ce-dotcell source checkout was stale vs the deployed release placement
+  (~/.local/share/ce-dotcell/placement-f7af), so EVERY `ce-dot call` on debian died with
+  "cannot import name '_discover_fuse_peer_cells'". Synced the 23 differing package files FROM the newer
+  release (kept the 2 dev-newer files lifecycle.py/local_harness.py and all dev-only additions; full backups
+  of replaced files at ~/.local/state/trash/2027-01-01/ce_dotcell.pre-sync/); cli import verified, `ce-dot call`
+  works again. Stale .git/index.lock (2026-12-30, crashed process) moved to trash in repo:ce-fleet.
+  (2) Re-served cell:speaker.guard (ce-dot serve . --daemon, 127.0.0.1:39487, pid 2136911) and verified
+  round 7 THROUGH the shipped door: Check{lines_file: tests/fixtures/mailbox.jsonl, require_known:true} ->
+  act_gate true, 4/7 unknown exactly as designed, verdicts schema=mailbox source=Header trust=verified|unsigned,
+  38.65 ms incl. HTTP+HMAC+python routing. HealthOp has a pre-existing membrane-load quirk (500 cannot load
+  python module .cell/membrane) — unchanged by this round, noted not fixed.
+  (3) ITEM-4 WIRING landed in repo:ce-fleet bin/foreman commit 58bde5df: _inbox_sender now judges ONLY the
+  bus-stamped [sender:] header (same rules as the mailbox schema: unverified leif/transcriber claims and
+  header-less rows => "speaker unknown", plus a do-not-act line in the hook brief); transport-actor fields
+  (from/sender, often principal:local-operator) are NEVER used. 7/7 synthetic cases PASS incl. field-ignored;
+  py_compile OK; live smoke `foreman inbox` clean. DISCLOSURE: `git commit <path>` committed the WORKING TREE
+  for bin/foreman, which swept in a pre-existing UNCOMMITTED foreign hunk set (ce:// URI canonicalisation in
+  cmd_post/cmd_leif/cmd_tell, mtime 2026-12-29 23:02, author unknown) alongside my 2 hunks. The foreign work
+  is coherent and compiles; it is now preserved in git rather than lost. Not reverted (would delete someone's
+  work); flagged here and on the feed so its author can confirm or follow up.
