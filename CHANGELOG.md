@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format follows semver.
 
+## [0.3.2] - 2027-01-01
+### Fixed
+- Round 13: `py_strip` / `py_strip_ref` UTF-8 end-boundary panic — `rfind(...)+1` lands mid-char when a string's last non-space char is multi-byte (e.g. a CJK who value): the slice panicked ("end byte index N is not a char boundary") instead of trimming. Python `str.strip()` handles these correctly, so the reference diverged from its parity target (crash = guard dark on exactly the inputs it should judge). Fix: end = `i + len_utf8(matched char)`; identical to `i+1` for ASCII, so non-panicking outputs cannot change (proven: 84-file byte-identity gate).
+### Added
+- `tests/gen-parse-equivalence.py` + `tests/fixtures/parse-equivalence.jsonl` (56 lines, 8 hazard classes: duplicate keys last-wins, escape sequences incl. surrogate pairs + NUL, numeric formats 1.10/1e5/-0.0/huge-int, exotic who types bool/null/array/object, unicode + whitespace edges incl. BOM-not-whitespace, at-field boundaries, leif suspect/review/case/lstrip paths, structural edges) — the equivalence proof NEXT item 6 demands BEFORE any targeted-key-scan implementation.
+- `tests/parse-equivalence-check.sh` harness (4 modes x stdout/stderr/exit vs `tests/parse-goldens/`, `--gen` regeneration is a disclosure event) and goldens from the fixed 0.3.2 binary (self-check PASS).
+### Findings (documented, NOT changed — open items)
+- Duplicate-key divergence: audit mode (Row struct path) marks duplicate-key lines `broken` (serde struct parse rejects them), while lines mode (Value path) is last-wins and Python `json.loads` (the parity target) is also last-wins. The round-2 comment's "duplicate keys last-wins — same semantics as the Value path" is empirically wrong for the struct path. Aligning audit to last-wins is a semantics change (owner decision; note broken is the conservative/fail-closed direction today).
+- Goldens pin the CURRENT behavior including this divergence; a future alignment round regenerates them via `--gen` with disclosure.
+
 ## [0.3.1] - 2027-01-01
 ### Changed
 - Round 12: `read_tail` pre-sizes the tail buffer to the exact expected length (min(nbytes, size)) so `read_to_end` never doubling-grows a 30 MB blob (realloc + ~2x-tail memcpy). Semantics identical: same reads, same EOF handling; still grows if the file outpaces the stat.

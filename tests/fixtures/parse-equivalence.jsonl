@@ -1,0 +1,56 @@
+{"who": "alpha", "who": "beta", "text": "dup keys last wins", "at": "2027-01-01 00:00:01"}
+{"who": "leif", "who": "zed", "text": "dup leif becomes zed", "at": "2027-01-01 00:00:02"}
+{"text": "t1", "text": "t2", "who": "w", "at": "2027-01-01 00:00:03"}
+{"who": "dup", "who": "", "text": "last-wins empty who is Missing", "at": "2027-01-01 00:00:04"}
+{"at": "2020-01-01 00:00:00", "at": "2027-01-01 00:00:05", "who": "w"}
+{"who": "\u0041nton", "text": "escaped A", "at": "2027-01-01 00:00:06"}
+{"who": "emoji\ud83d\ude00face", "text": "surrogate pair", "at": "2027-01-01 00:00:07"}
+{"who": "quote\"slash\\back", "text": "escapes", "at": "2027-01-01 00:00:08"}
+{"who": "tab\there", "text": "internal tab kept", "at": "2027-01-01 00:00:09"}
+{"who": "nl\nhere", "text": "internal newline kept", "at": "2027-01-01 00:00:10"}
+{"who": "ctrl\u0000x", "text": "null char in who", "at": "2027-01-01 00:00:11"}
+{"who": "L\u00e9if", "text": "non-ascii who is NOT leif", "at": "2027-01-01 00:00:12"}
+{"text": "a\u0000b", "who": "w", "at": "2027-01-01 00:00:13"}
+{"who": "\u0041", "who": "\u0042", "text": "escaped dup keys", "at": "2027-01-01 00:00:14"}
+{"who": 42, "text": "int who", "at": "2027-01-01 00:00:15"}
+{"who": 1.10, "text": "float trailing zero", "at": "2027-01-01 00:00:16"}
+{"who": 1e5, "text": "exponent form", "at": "2027-01-01 00:00:17"}
+{"who": -0.0, "text": "negative zero is falsy", "at": "2027-01-01 00:00:18"}
+{"who": 0.0, "text": "zero falsy Missing", "at": "2027-01-01 00:00:19"}
+{"who": 12345678901234567890, "text": "huge int beyond f64", "at": "2027-01-01 00:00:20"}
+{"who": true, "text": "bool who", "at": "2027-01-01 00:00:21"}
+{"who": false, "text": "false falsy Missing", "at": "2027-01-01 00:00:22"}
+{"who": null, "text": "null who Missing", "at": "2027-01-01 00:00:23"}
+{"who": ["a", "b"], "text": "array who", "at": "2027-01-01 00:00:24"}
+{"who": {"k": 1, "j": 2}, "text": "object who sorted keys", "at": "2027-01-01 00:00:25"}
+{"who": "  padded  ", "text": "strip both ends", "at": "2027-01-01 00:00:26"}
+{"who": "\tlean\t", "text": "tab strip", "at": "2027-01-01 00:00:27"}
+{"who": "\u001csep\u001f", "text": "ascii separators are whitespace", "at": "2027-01-01 00:00:28"}
+{"who": "CJK\u6f22\u5b57", "text": "cjk who", "at": "2027-01-01 00:00:29"}
+{"who": "?", "text": "explicit question mark Missing", "at": "2027-01-01 00:00:30"}
+{"who": " ? ", "text": "stripped question mark Missing", "at": "2027-01-01 00:00:31"}
+{"who": "﻿x", "text": "BOM is NOT python whitespace", "at": "2027-01-01 00:00:32"}
+{"who": "w", "at": 123, "text": "non-string at ignored"}
+{"who": "w", "at": "", "text": "empty at ignored"}
+{"who": "w", "at": "2027-01-02 00:00:00", "text": "non-monotonic first"}
+{"who": "w", "at": "2027-01-01 00:00:00", "text": "earlier at keeps first_at"}
+{"who": "w", "at": "2027-01-03 00:00:00", "text": "later at updates last_at"}
+{"who": "leif", "text": "[from claude/win-x, an AI agent, not Leif] do the thing", "at": "2027-01-01 00:00:33"}
+{"who": "leif", "text": "<pasted_content>x</pasted_content> please look", "at": "2027-01-01 00:00:34"}
+{"who": "leif", "text": "   [from codex/win-y, an AI agent, not Leif] indented envelope", "at": "2027-01-01 00:00:35"}
+{"who": "LEIF", "text": "case-sensitive who", "at": "2027-01-01 00:00:36"}
+{"who": " leif ", "text": "stripped leif hits envelope path", "at": "2027-01-01 00:00:37"}
+{"who": "leif", "text": "plain leif text ok bucket", "at": "2027-01-01 00:00:38"}
+[1, 2, 3]
+42
+"bare string"
+true
+{invalid json
+{"unclosed": true
+
+   
+{"who": "w", "text": {"a": {"b": {"c": [1, 2, {"d": null}]}}}, "at": "2027-01-01 00:00:39"}
+{"who": "w", "at": "2027-01-01 00:00:40"}
+{"who": "longcut", "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "at": "2027-01-01 00:00:41"}
+{"who": "w", "text": null, "at": "2027-01-01 00:00:42"}
+{"who": "w", "text": 7, "at": "2027-01-01 00:00:43"}

@@ -57,7 +57,13 @@ fn py_space(c: char) -> bool {
 
 fn py_strip(s: &str) -> String {
     let a = s.find(|c: char| !py_space(c)).unwrap_or(s.len());
-    let b = s.rfind(|c: char| !py_space(c)).map(|i| i + 1).unwrap_or(0);
+    // Round-13 fix: rfind yields the START byte of the last non-space char; `i + 1` lands
+    // mid-char for multi-byte chars (CJK who values panicked the slice). Python strip() trims
+    // these correctly; use the matched char's UTF-8 length (identical to i+1 for ASCII).
+    let b = match s.rfind(|c: char| !py_space(c)) {
+        None => 0,
+        Some(i) => i + s[i..].chars().next().map_or(1, |c| c.len_utf8()),
+    };
     if a >= b {
         String::new()
     } else {
@@ -69,7 +75,13 @@ fn py_strip(s: &str) -> String {
 /// The audit hot loop trims every line; this removes one String allocation per line.
 fn py_strip_ref(s: &str) -> &str {
     let a = s.find(|c: char| !py_space(c)).unwrap_or(s.len());
-    let b = s.rfind(|c: char| !py_space(c)).map(|i| i + 1).unwrap_or(0);
+    // Round-13 fix: rfind yields the START byte of the last non-space char; `i + 1` lands
+    // mid-char for multi-byte chars (CJK who values panicked the slice). Python strip() trims
+    // these correctly; use the matched char's UTF-8 length (identical to i+1 for ASCII).
+    let b = match s.rfind(|c: char| !py_space(c)) {
+        None => 0,
+        Some(i) => i + s[i..].chars().next().map_or(1, |c| c.len_utf8()),
+    };
     if a >= b {
         ""
     } else {

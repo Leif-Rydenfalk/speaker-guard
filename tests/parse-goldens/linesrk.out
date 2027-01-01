@@ -1,0 +1,54 @@
+{"i":1,"parse":"ok","schema":"talk","speaker":"beta","verdict":"known"}
+{"i":2,"parse":"ok","schema":"talk","speaker":"zed","verdict":"known"}
+{"i":3,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":4,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":5,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":6,"parse":"ok","schema":"talk","speaker":"Anton","verdict":"known"}
+{"i":7,"parse":"ok","schema":"talk","speaker":"emoji😀face","verdict":"known"}
+{"i":8,"parse":"ok","schema":"talk","speaker":"quote\"slash\\back","verdict":"known"}
+{"i":9,"parse":"ok","schema":"talk","speaker":"tab\there","verdict":"known"}
+{"i":10,"parse":"ok","schema":"talk","speaker":"nl\nhere","verdict":"known"}
+{"i":11,"parse":"ok","schema":"talk","speaker":"ctrl\u0000x","verdict":"known"}
+{"i":12,"parse":"ok","schema":"talk","speaker":"Léif","verdict":"known"}
+{"i":13,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":14,"parse":"ok","schema":"talk","speaker":"B","verdict":"known"}
+{"i":15,"parse":"ok","schema":"talk","speaker":"42","verdict":"known"}
+{"i":16,"parse":"ok","schema":"talk","speaker":"1.1","verdict":"known"}
+{"i":17,"parse":"ok","schema":"talk","speaker":"100000.0","verdict":"known"}
+{"i":18,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":19,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":20,"parse":"ok","schema":"talk","speaker":"12345678901234567890","verdict":"known"}
+{"i":21,"parse":"ok","schema":"talk","speaker":"True","verdict":"known"}
+{"i":22,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":23,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":24,"parse":"ok","schema":"talk","speaker":"['a', 'b']","verdict":"known"}
+{"i":25,"parse":"ok","schema":"talk","speaker":"{'j': 2, 'k': 1}","verdict":"known"}
+{"i":26,"parse":"ok","schema":"talk","speaker":"padded","verdict":"known"}
+{"i":27,"parse":"ok","schema":"talk","speaker":"lean","verdict":"known"}
+{"i":28,"parse":"ok","schema":"talk","speaker":"sep","verdict":"known"}
+{"i":29,"parse":"ok","schema":"talk","speaker":"CJK漢字","verdict":"known"}
+{"i":30,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":31,"parse":"ok","schema":"talk","verdict":"unknown","why":"no who"}
+{"i":32,"parse":"ok","schema":"talk","speaker":"﻿x","verdict":"known"}
+{"i":33,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":34,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":35,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":36,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":37,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":38,"parse":"ok","schema":"talk","verdict":"unknown","why":"suspect: automation envelope, content-inferred leif"}
+{"i":39,"parse":"ok","schema":"talk","verdict":"unknown","why":"review: relay head, unconfirmed from a field"}
+{"i":40,"parse":"ok","schema":"talk","verdict":"unknown","why":"suspect: automation envelope, content-inferred leif"}
+{"i":41,"parse":"ok","schema":"talk","speaker":"LEIF","verdict":"known"}
+{"i":42,"parse":"ok","schema":"talk","speaker":"leif","verdict":"known"}
+{"i":43,"parse":"ok","schema":"talk","speaker":"leif","verdict":"known"}
+{"i":44,"schema":"broken","verdict":"unknown","why":"invalid JSON (treated as no speaker field)"}
+{"i":45,"schema":"broken","verdict":"unknown","why":"invalid JSON (treated as no speaker field)"}
+{"i":46,"schema":"broken","verdict":"unknown","why":"invalid JSON (treated as no speaker field)"}
+{"i":47,"schema":"broken","verdict":"unknown","why":"invalid JSON (treated as no speaker field)"}
+{"i":48,"schema":"none","verdict":"unknown","why":"the row has no speaker field"}
+{"i":49,"schema":"none","verdict":"unknown","why":"the row has no speaker field"}
+{"i":50,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":51,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":52,"parse":"ok","schema":"talk","speaker":"longcut","verdict":"known"}
+{"i":53,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}
+{"i":54,"parse":"ok","schema":"talk","speaker":"w","verdict":"known"}

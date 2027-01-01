@@ -385,3 +385,29 @@
   content-match verification, then ff-synced. bin/speaker-guard foreign WIP untouched everywhere.
   Door binary swap stays an owner decision (HealthOp ok, uptime 43423 s). Feed win #2866486
   (dedupe: rounds 10+11 already live #2866189/#2866483 — no duplicate).
+
+## Round 13 (2027-01-01 20:3x-20:5x local CET, lane s-foreman-a29d49bed554b89e, debian) — UTF-8 strip panic FIXED + parse-equivalence fixtures: KEPT <!-- place-check: allow fleet-mesh-sync-notes (peer node names for handover clarity) -->
+- Origin: round-13 prep fixtures (NEXT item 6 "fixture proving equivalence first" for the targeted
+  key scan). The new parse-equivalence.jsonl PANICKED the r12 binary on first run: py_strip /
+  py_strip_ref compute the trim end as `rfind(...)+1` — valid only for 1-byte chars; any string
+  whose last non-space char is multi-byte (CJK who values) sliced mid-char -> panic (exit 101, no
+  output). A fail-closed guard crashing on unicode input is dark exactly where it must judge;
+  Python str.strip() trims these correctly, so the reference diverged from its parity target.
+- Fix (bounded, src/main.rs only): end = i + len_utf8(matched char); identical to i+1 for ASCII,
+  so non-panicking outputs cannot change by construction.
+- Gates: (1) 84-file byte-identity (28 runs x stdout/stderr/exit: frozen 30MB tail rows=52021 +
+  6 fixtures x 4 modes, base r12 vs cand fixed) — diff -r exit 0. (2) parse-equivalence harness
+  self-check PASS (4 modes byte-identical vs fresh goldens from the fixed binary; require-known
+  exit 1 fail-closed on the purpose-built unknowns, audit FAIL verdict as designed).
+- SECOND FINDING (documented, not changed): duplicate-key divergence — audit (Row struct) marks
+  duplicate-key lines broken; lines (Value path) is last-wins; Python json.loads (parity target)
+  is last-wins; the round-2 comment's claim is empirically wrong for the struct path. Aligning is
+  a semantics change -> owner decision; broken is today's conservative direction. Goldens pin
+  current behavior; a future alignment round regenerates via --gen with disclosure.
+- Fixtures/harness/goldens committed: tests/gen-parse-equivalence.py, tests/fixtures/
+  parse-equivalence.jsonl, tests/parse-equivalence-check.sh, tests/parse-goldens/ (goldens from
+  the fixed binary — disclosed). CHANGELOG 0.3.2.
+- Cross-node: fix committed on debian (canonical), GitHub + peer sync follow; peer rebuild +
+  harness self-check verify the aarch64 side. Door binary swap stays an owner decision — NOTE the
+  installed door binary still carries the panic bug until that swap (Check on a unicode-who line
+  fails closed with an error, never a wrong verdict).

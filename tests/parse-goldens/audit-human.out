@@ -1,0 +1,7 @@
+/home/asdfghj/dev/speaker-guard/tests/fixtures/parse-equivalence.jsonl: rows=42 missing_who=6 suspect_leif=2 review_leif=1 broken=12 range=2027-01-01 00:00:00..2027-01-03 00:00:00 verdict=FAIL
+  missing: {"who": -0.0, "text": "negative zero is falsy", "at": "2027-01-01 00:00:18"}
+  missing: {"who": 0.0, "text": "zero falsy Missing", "at": "2027-01-01 00:00:19"}
+  missing: {"who": false, "text": "false falsy Missing", "at": "2027-01-01 00:00:22"}
+  missing: {"who": null, "text": "null who Missing", "at": "2027-01-01 00:00:23"}
+  missing: {"who": "?", "text": "explicit question mark Missing", "at": "2027-01-01 00:00:30"}
+  review: <pasted_content>x</pasted_content> please look

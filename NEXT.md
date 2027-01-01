@@ -61,6 +61,13 @@ Cell served ad-hoc on 127.0.0.1:39317 (pid in ~/.local/state registry); commit a
    microseconds). Round 12 (probe-attribution follow-up, KEPT): read_tail pre-sizes the tail buffer
    — audit --json -27%/-10%/-21% median in 3 matched pairs, lines neutral, 60-file parity
    byte-identical; CHANGELOG 0.3.1; win #2866486.
+   Round 13 (KEPT): the fixture-first prep for the key scan PANICKED the r12 binary on a CJK who
+   value — py_strip/py_strip_ref `rfind(...)+1` slices mid-char for multi-byte trailing chars
+   (fixed: end = i + len_utf8; 84-file byte-identity gate + harness self-check PASS; CHANGELOG
+   0.3.2). Fixtures + goldens + parse-equivalence-check.sh harness now pin the semantics the key
+   scan must reproduce. NEW OPEN (finding, owner decision): duplicate-key divergence — audit
+   (Row struct) marks dup-key lines broken while lines (Value path) and Python json.loads are
+   last-wins; aligning audit is a semantics change (broken is today's fail-closed direction).
 
 Rollback: this work is additive (new cell dir + registry entry; Python/reference implementation and
 the Rust binary untouched). Round-level rollback: git revert acdce6b in ~/dev/speaker-guard-cell, or

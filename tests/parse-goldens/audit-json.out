@@ -1,0 +1,61 @@
+{
+  "log": "/home/asdfghj/dev/speaker-guard/tests/fixtures/parse-equivalence.jsonl",
+  "rows": 42,
+  "missing_who": 6,
+  "suspect_leif": 2,
+  "review_leif": 1,
+  "broken_lines": 12,
+  "first_at": "2027-01-01 00:00:00",
+  "last_at": "2027-01-03 00:00:00",
+  "top_who": [
+    [
+      "w",
+      10
+    ],
+    [
+      "leif",
+      5
+    ],
+    [
+      "Anton",
+      1
+    ],
+    [
+      "emoji\ud83d\ude00face",
+      1
+    ],
+    [
+      "quote\"slash\\back",
+      1
+    ],
+    [
+      "tab\there",
+      1
+    ],
+    [
+      "nl\nhere",
+      1
+    ],
+    [
+      "ctrl\u0000x",
+      1
+    ],
+    [
+      "L\u00e9if",
+      1
+    ],
+    [
+      "42",
+      1
+    ]
+  ],
+  "samples": [
+    "missing: {\"who\": -0.0, \"text\": \"negative zero is falsy\", \"at\": \"2027-01-01 00:00:18\"}",
+    "missing: {\"who\": 0.0, \"text\": \"zero falsy Missing\", \"at\": \"2027-01-01 00:00:19\"}",
+    "missing: {\"who\": false, \"text\": \"false falsy Missing\", \"at\": \"2027-01-01 00:00:22\"}",
+    "missing: {\"who\": null, \"text\": \"null who Missing\", \"at\": \"2027-01-01 00:00:23\"}",
+    "missing: {\"who\": \"?\", \"text\": \"explicit question mark Missing\", \"at\": \"2027-01-01 00:00:30\"}",
+    "review: <pasted_content>x</pasted_content> please look"
+  ],
+  "verdict": "FAIL"
+}
