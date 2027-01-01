@@ -141,3 +141,10 @@
   truth, Audit parity (rows=52021 PASS) and denials re-verified THROUGH the shipped instance. ad-hoc
   39317 daemon stopped (mine). Remaining: cells.index registration (needs git remote) for the Rust wire
   door route; feed posts still pending (debian unreachable).
+- 2027-01-01 02:5xZ Lane s-foreman-3b08a4f3cf85d550: registration wave DONE. NEXT item 2 complete:
+  (a) cells.index line added on the mesh build nodes (`speaker.guard https://github.com/Leif-Rydenfalk/speaker-guard-cell speaker-guard-cell`);
+  (b) cells.catalog Build republished (732 published / 1425 cells), speaker.guard NOT missing_readme; ce-search now ranks cell speaker.guard #1 for "speaker.guard cell check audit";
+  (c) both repos mirrored to GitHub (github.com/Leif-Rydenfalk/speaker-guard + /speaker-guard-cell) with new MIT LICENSE + CHANGELOG 0.1.0 (commit 5d6cc48) and README/LICENSE on the cell repo; peer checkouts fast-forwarded via git bundle (place-check: allow fleet-repo-sync);
+  (d) Trana agent-thread-post posted + read-back verified: thread "speaker-guard", msg id 1798769755917-4ff466b5;
+  (e) round-5 feed delivery dedupe-checked: already posted by foreman/win-37e4 (#2865087), no duplicate sent.
+  Rollback: remove the cells.index line + rebuild catalog; GitHub repos can be archived.
