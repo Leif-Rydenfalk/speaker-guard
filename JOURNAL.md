@@ -210,3 +210,10 @@
   cmd_post/cmd_leif/cmd_tell, mtime 2026-12-29 23:02, author unknown) alongside my 2 hunks. The foreign work
   is coherent and compiles; it is now preserved in git rather than lost. Not reverted (would delete someone's
   work); flagged here and on the feed so its author can confirm or follow up.
+- 2027-01-01 05:5xZ Handover CONFIRMED (lane s-foreman-3b08a4f3cf85d550): round-7 mailbox schema (e7a96cc/b9d9446),
+  item-4 inbox wiring (ce-fleet 58bde5df), ce-dotcell stale-source repair and re-served cell verified present and sound.
+  FOLLOW-UP on the disclosed swept foreign WIP: parity-tested _scrub_output_ce_uris and found a real defect —
+  the regex matches work.ce-net.com/attn|foreman|approve but _canonical_ce_uri had no branches for them, so those
+  URLs passed through unscrubbed. Fixed with three added branches (disclosed in the commit), 6/6 tests PASS,
+  py_compile OK, pushed as ce-fleet 3f7db908. Stale zero-byte ce-fleet .git/index.lock moved to trash
+  (~/.local/state/trash/2027-01-01/). `foreman inbox` smoke clean after.
